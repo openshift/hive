@@ -25,7 +25,7 @@ gpgcheck = 1
 
 [rhel-9-for-$basearch-baseos-eus-rpms]
 name = Red Hat Enterprise Linux 9 for $basearch - BaseOS - Extended Update Support (RPMs)
-baseurl = https://cdn.redhat.com/content/eus/rhel9/9.6/$basearch/baseos/os
+baseurl = https://cdn.redhat.com/content/eus/rhel9/9.8/$basearch/baseos/os
 enabled = 1
 gpgcheck = 1
 gpgkey = file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
@@ -39,7 +39,7 @@ enabled_metadata = 1
 
 [rhel-9-for-$basearch-appstream-eus-rpms]
 name = Red Hat Enterprise Linux 9 for $basearch - AppStream - Extended Update Support (RPMs)
-baseurl = https://cdn.redhat.com/content/eus/rhel9/9.6/$basearch/appstream/os
+baseurl = https://cdn.redhat.com/content/eus/rhel9/9.8/$basearch/appstream/os
 enabled = 1
 gpgcheck = 1
 gpgkey = file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release

@@ -739,20 +739,20 @@ arches:
     name: zlib
     evr: 1.2.11-40.el9
     sourcerpm: zlib-1.2.11-40.el9.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.6/aarch64/appstream/os/Packages/l/libvirt-libs-10.10.0-7.19.el9_6.aarch64.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/aarch64/appstream/os/Packages/l/libvirt-libs-11.10.0-12.7.el9_8.aarch64.rpm
     repoid: rhel-9-for-aarch64-appstream-eus-rpms
-    size: 5160000
-    checksum: sha256:7fb4797152f4eb480a80e7af083270cb798508db07c2aafe27d13a4326e13965
+    size: 5568463
+    checksum: sha256:5c655e790cdbf31a4d44e4a2fe738ed40a1bcf0913bad2919cb97fe1ba18a3ce
     name: libvirt-libs
-    evr: 10.10.0-7.19.el9_6
-    sourcerpm: libvirt-10.10.0-7.19.el9_6.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.6/aarch64/baseos/os/Packages/r/redhat-release-eula-9.6-0.1.el9.aarch64.rpm
+    evr: 11.10.0-12.7.el9_8
+    sourcerpm: libvirt-11.10.0-12.7.el9_8.src.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/aarch64/baseos/os/Packages/r/redhat-release-eula-9.8-1.0.el9.aarch64.rpm
     repoid: rhel-9-for-aarch64-baseos-eus-rpms
-    size: 12450
-    checksum: sha256:cbea256a477270980b6048fc53d28df573acdd1e5d5b1cd3e4f111385648ad8f
+    size: 18336
+    checksum: sha256:7d74896ddd0d19cef1533d212b9e44efbcd8eb0d173f4b67261c08028421b881
     name: redhat-release-eula
-    evr: 9.6-0.1.el9
-    sourcerpm: redhat-release-9.6-0.1.el9.src.rpm
+    evr: 9.8-1.0.el9
+    sourcerpm: redhat-release-9.8-1.0.el9.src.rpm
   source: []
   module_metadata: []
 - arch: ppc64le
@@ -1499,20 +1499,20 @@ arches:
     name: zlib
     evr: 1.2.11-40.el9
     sourcerpm: zlib-1.2.11-40.el9.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.6/ppc64le/appstream/os/Packages/l/libvirt-libs-10.10.0-7.19.el9_6.ppc64le.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/ppc64le/appstream/os/Packages/l/libvirt-libs-11.10.0-12.7.el9_8.ppc64le.rpm
     repoid: rhel-9-for-ppc64le-appstream-eus-rpms
-    size: 5310715
-    checksum: sha256:756830e2a0e17788edb945781dc5dac3cf634268a68ddaa3e4f0805af9a7dfe3
+    size: 5733633
+    checksum: sha256:df0189b51df64c5b4edfba51b49d62d53e8b196649e8d30e792d91cfa4b20a97
     name: libvirt-libs
-    evr: 10.10.0-7.19.el9_6
-    sourcerpm: libvirt-10.10.0-7.19.el9_6.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.6/ppc64le/baseos/os/Packages/r/redhat-release-eula-9.6-0.1.el9.ppc64le.rpm
+    evr: 11.10.0-12.7.el9_8
+    sourcerpm: libvirt-11.10.0-12.7.el9_8.src.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/ppc64le/baseos/os/Packages/r/redhat-release-eula-9.8-1.0.el9.ppc64le.rpm
     repoid: rhel-9-for-ppc64le-baseos-eus-rpms
-    size: 12464
-    checksum: sha256:478b4031f4733b7d108f934cb34a652c85a431bc8d5db5c69fc4f27338c45cdd
+    size: 18353
+    checksum: sha256:b4ff8ec5fad8b6960e7cfda7e2a26cfb57e9652ea4173a795540b77d40f1a072
     name: redhat-release-eula
-    evr: 9.6-0.1.el9
-    sourcerpm: redhat-release-9.6-0.1.el9.src.rpm
+    evr: 9.8-1.0.el9
+    sourcerpm: redhat-release-9.8-1.0.el9.src.rpm
   source: []
   module_metadata: []
 - arch: s390x
@@ -2252,20 +2252,20 @@ arches:
     name: zlib
     evr: 1.2.11-40.el9
     sourcerpm: zlib-1.2.11-40.el9.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.6/s390x/appstream/os/Packages/l/libvirt-libs-10.10.0-7.19.el9_6.s390x.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/s390x/appstream/os/Packages/l/libvirt-libs-11.10.0-12.7.el9_8.s390x.rpm
     repoid: rhel-9-for-s390x-appstream-eus-rpms
-    size: 5136132
-    checksum: sha256:b5b95eab3450e06b297b5861ac8e09bf32e2e735c6ba0ebffb2daaf24b73d737
+    size: 5559460
+    checksum: sha256:01bd65169698016321b1402ae4767f3679c672210b2c8d207d57cd70c0a88aee
     name: libvirt-libs
-    evr: 10.10.0-7.19.el9_6
-    sourcerpm: libvirt-10.10.0-7.19.el9_6.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.6/s390x/baseos/os/Packages/r/redhat-release-eula-9.6-0.1.el9.s390x.rpm
+    evr: 11.10.0-12.7.el9_8
+    sourcerpm: libvirt-11.10.0-12.7.el9_8.src.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/s390x/baseos/os/Packages/r/redhat-release-eula-9.8-1.0.el9.s390x.rpm
     repoid: rhel-9-for-s390x-baseos-eus-rpms
-    size: 12455
-    checksum: sha256:8a086888550f3b3342a3e0daa95c333902e02489ae4a87f694652f10b91b0eb6
+    size: 18345
+    checksum: sha256:eae1fdd2373b8d8dc45a1a69e03392bc01726d257ad9d0e4be24905705b1b0eb
     name: redhat-release-eula
-    evr: 9.6-0.1.el9
-    sourcerpm: redhat-release-9.6-0.1.el9.src.rpm
+    evr: 9.8-1.0.el9
+    sourcerpm: redhat-release-9.8-1.0.el9.src.rpm
   source: []
   module_metadata: []
 - arch: x86_64
@@ -2998,19 +2998,19 @@ arches:
     name: zlib
     evr: 1.2.11-40.el9
     sourcerpm: zlib-1.2.11-40.el9.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.6/x86_64/appstream/os/Packages/l/libvirt-libs-10.10.0-7.19.el9_6.x86_64.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/x86_64/appstream/os/Packages/l/libvirt-libs-11.10.0-12.7.el9_8.x86_64.rpm
     repoid: rhel-9-for-x86_64-appstream-eus-rpms
-    size: 5328300
-    checksum: sha256:480fa0b487d5e8e701fb4b17d694bcc77c1daaa3fabb6793cd7d1e49ca8ee05e
+    size: 5775102
+    checksum: sha256:01045ff8966b4d3a3cf17cbb152407748357b63cc43fb791cecdd8a9a7be959b
     name: libvirt-libs
-    evr: 10.10.0-7.19.el9_6
-    sourcerpm: libvirt-10.10.0-7.19.el9_6.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.6/x86_64/baseos/os/Packages/r/redhat-release-eula-9.6-0.1.el9.x86_64.rpm
+    evr: 11.10.0-12.7.el9_8
+    sourcerpm: libvirt-11.10.0-12.7.el9_8.src.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/x86_64/baseos/os/Packages/r/redhat-release-eula-9.8-1.0.el9.x86_64.rpm
     repoid: rhel-9-for-x86_64-baseos-eus-rpms
-    size: 12477
-    checksum: sha256:fa313cd54f7430fc08f149c042826ce060136c26eb0b17799d43d9673a236dcc
+    size: 18368
+    checksum: sha256:bc40b4d1f550b7c55711bf86a8ff3f5629f6b52af5f71307efd3bf3888b80351
     name: redhat-release-eula
-    evr: 9.6-0.1.el9
-    sourcerpm: redhat-release-9.6-0.1.el9.src.rpm
+    evr: 9.8-1.0.el9
+    sourcerpm: redhat-release-9.8-1.0.el9.src.rpm
   source: []
   module_metadata: []

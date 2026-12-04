@@ -77,7 +77,7 @@ func TestHiveControllersMetrics(t *testing.T) {
 
 	failedToReachMsg := "failed to reach metrics endpoint"
 	if err := retry.OnError(
-		wait.Backoff{Duration: 10 * time.Second, Cap: 1 * time.Minute},
+		wait.Backoff{Duration: 10 * time.Second, Cap: 1 * time.Minute, Steps: 6},
 		func(e error) bool { return strings.Contains(e.Error(), failedToReachMsg) },
 		func() error {
 			// Query the metrics port in the hive-controllers service using the apiserver proxy

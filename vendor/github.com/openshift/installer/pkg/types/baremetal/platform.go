@@ -34,6 +34,84 @@ const (
 	workerRole  string = "worker"
 )
 
+// BGPPeerConfig defines the configuration for a BGP peer.
+type BGPPeerConfig struct {
+	// PeerAddress is the IP address of the BGP peer (e.g., ToR switch).
+	PeerAddress string `json:"peerAddress"`
+
+	// PeerASN is the Autonomous System Number of the BGP peer.
+	PeerASN int64 `json:"peerASN"`
+
+	// Password is the optional TCP MD5 signature password for the BGP
+	// session (RFC 2385), consumed by FRR.
+	Password string `json:"password,omitempty"` //nolint:gosec // BGP protocol session password field, not a hardcoded credential
+
+	// Port is the TCP port for the BGP session. Defaults to 179.
+	Port int32 `json:"port,omitempty"`
+
+	// FailureDetection determines how a failed peer is detected. When set
+	// to "BFD", a BFD session is established with the peer and BGP reacts
+	// to BFD failure detection. When set to "HoldTimer", failure detection
+	// relies on the BGP hold timer alone. When omitted, failure detection
+	// relies on the BGP hold timer.
+	FailureDetection BGPFailureDetection `json:"failureDetection,omitempty"`
+
+	// PeerReachability describes how the peer is reached. When set to
+	// "MultiHop", the session may be established with a peer several
+	// router hops away. When set to "DirectlyConnected", the peer must be
+	// on a directly connected network. When omitted, the peer must be
+	// directly connected.
+	PeerReachability BGPPeerReachability `json:"peerReachability,omitempty"`
+
+	// HoldTimeSeconds is the BGP hold time in seconds, between 3 (the RFC
+	// 4271 minimum for a non-zero hold time) and 65535. When omitted, no
+	// hold time is configured and the FRR default (180 seconds) applies.
+	// When both HoldTimeSeconds and KeepaliveTimeSeconds are set,
+	// HoldTimeSeconds must be at least 3 times KeepaliveTimeSeconds.
+	HoldTimeSeconds int32 `json:"holdTimeSeconds,omitempty"`
+
+	// KeepaliveTimeSeconds is the BGP keepalive interval in seconds,
+	// between 1 and 65535. When omitted, no keepalive interval is
+	// configured and the FRR default (60 seconds) applies.
+	KeepaliveTimeSeconds int32 `json:"keepaliveTimeSeconds,omitempty"`
+}
+
+// BGPFailureDetection describes what detects a failed BGP peer.
+type BGPFailureDetection string
+
+const (
+	// BGPFailureDetectionBFD backs the session with a BFD session for
+	// fast failure detection.
+	BGPFailureDetectionBFD BGPFailureDetection = "BFD"
+	// BGPFailureDetectionHoldTimer relies on the BGP hold timer alone.
+	BGPFailureDetectionHoldTimer BGPFailureDetection = "HoldTimer"
+)
+
+// BGPPeerReachability describes how the BGP peer is reached.
+type BGPPeerReachability string
+
+const (
+	// BGPPeerReachabilityDirectlyConnected requires the peer to be on a
+	// directly connected network.
+	BGPPeerReachabilityDirectlyConnected BGPPeerReachability = "DirectlyConnected"
+	// BGPPeerReachabilityMultiHop allows the session to cross multiple
+	// router hops.
+	BGPPeerReachabilityMultiHop BGPPeerReachability = "MultiHop"
+)
+
+// BGPVIPConfig configures BGP-based VIP advertisement for API and Ingress VIPs.
+type BGPVIPConfig struct {
+	// LocalASN is the Autonomous System Number for this cluster's BGP speaker.
+	LocalASN int64 `json:"localASN"`
+
+	// Peers is the list of BGP peers to advertise VIPs to.
+	Peers []BGPPeerConfig `json:"peers"`
+
+	// Communities is an optional list of BGP communities to attach to
+	// advertised VIP routes, in the format "ASN:value" (e.g., "64512:100").
+	Communities []string `json:"communities,omitempty"`
+}
+
 // Host stores all the configuration data for a baremetal host.
 type Host struct {
 	Name            string           `json:"name,omitempty" validate:"required,uniqueField"`
@@ -44,6 +122,11 @@ type Host struct {
 	RootDeviceHints *RootDeviceHints `json:"rootDeviceHints,omitempty"`
 	BootMode        BootMode         `json:"bootMode,omitempty"`
 	NetworkConfig   *apiextv1.JSON   `json:"networkConfig,omitempty"`
+
+	// BGPPeers overrides the global bgpVIPConfig.peers for this specific
+	// host. When set, this host will peer with the listed BGP peers instead
+	// of the global peer list.
+	BGPPeers []BGPPeerConfig `json:"bgpPeers,omitempty"`
 }
 
 // IsMaster checks if the current host is a master
@@ -247,7 +330,6 @@ type Platform struct {
 	BootstrapExternalStaticGateway string `json:"bootstrapExternalStaticGateway,omitempty"`
 
 	// LoadBalancer defines how the load balancer used by the cluster is configured.
-	// LoadBalancer is available in TechPreview.
 	// +optional
 	LoadBalancer *configv1.BareMetalPlatformLoadBalancer `json:"loadBalancer,omitempty"`
 
@@ -266,6 +348,13 @@ type Platform struct {
 	// +openshift:enable:FeatureGate=OnPremDNSRecords
 	// +optional
 	DNSRecordsType configv1.DNSRecordsType `json:"dnsRecordsType,omitempty"`
+
+	// BGPVIPConfig configures BGP-based advertisement of the API and
+	// Ingress VIPs. When set, kube-vip (Routing Table Mode) and frr-k8s
+	// are deployed as static pods on control plane nodes to advertise
+	// VIPs via BGP, replacing the default keepalived/VRRP mechanism.
+	// +optional
+	BGPVIPConfig *BGPVIPConfig `json:"bgpVIPConfig,omitempty"`
 
 	// BootstrapExternalStaticDNS is the static network DNS of the bootstrap node.
 	// This can be useful in environments without a DHCP server.

@@ -120,6 +120,42 @@ func ValidateDiskEncryptionSet(client API, ic *types.InstallConfig) field.ErrorL
 	return allErrs
 }
 
+// ValidateCapacityReservationGroup ensures each capacity reservation group exists in the cluster region.
+func ValidateCapacityReservationGroup(client API, ic *types.InstallConfig) field.ErrorList {
+	allErrs := field.ErrorList{}
+	clusterRegion := ic.Platform.Azure.Region
+
+	validate := func(group *aztypes.CapacityReservationGroup, fieldPath *field.Path) {
+		if group == nil {
+			return
+		}
+		result, err := client.GetCapacityReservationGroup(context.TODO(), group.SubscriptionID, group.ResourceGroup, group.Name)
+		if err != nil {
+			allErrs = append(allErrs, field.Invalid(fieldPath, group, err.Error()))
+		} else if result != nil && result.Location != nil && !strings.EqualFold(*result.Location, clusterRegion) {
+			allErrs = append(allErrs, field.Invalid(fieldPath, group,
+				fmt.Sprintf("capacity reservation group is in %s, but the cluster region is %s", *result.Location, clusterRegion)))
+		}
+	}
+
+	if ic.Platform.Azure.DefaultMachinePlatform != nil {
+		validate(ic.Platform.Azure.DefaultMachinePlatform.CapacityReservationGroup,
+			field.NewPath("platform").Child("azure", "defaultMachinePlatform", "capacityReservationGroup"))
+	}
+	if ic.ControlPlane != nil && ic.ControlPlane.Platform.Azure != nil {
+		validate(ic.ControlPlane.Platform.Azure.CapacityReservationGroup,
+			field.NewPath("controlPlane").Child("platform", "azure", "capacityReservationGroup"))
+	}
+	for idx, compute := range ic.Compute {
+		if compute.Platform.Azure != nil {
+			validate(compute.Platform.Azure.CapacityReservationGroup,
+				field.NewPath("compute").Index(idx).Child("platform", "azure", "capacityReservationGroup"))
+		}
+	}
+
+	return allErrs
+}
+
 func validateConfidentialDiskEncryptionSet(client API, diskEncryptionSet *aztypes.DiskEncryptionSet, desFieldPath *field.Path, clusterRegion string) error {
 	resp, requestErr := client.GetDiskEncryptionSet(context.TODO(), diskEncryptionSet.SubscriptionID, diskEncryptionSet.ResourceGroup, diskEncryptionSet.Name)
 	if requestErr != nil {
@@ -285,19 +321,9 @@ func validateFamily(fieldPath *field.Path, instanceType, family string) field.Er
 	windowsVMFamilies := sets.NewString(
 		"standardNVSv4Family",
 	)
-	diskNVMeVMFamilies := sets.NewString(
-		"standardEIBDSv5Family",
-		"standardEIBSv5Family",
-	)
 	allErrs := field.ErrorList{}
 	if windowsVMFamilies.Has(family) {
 		errMsg := fmt.Sprintf("%s is currently only supported on Windows", family)
-		allErrs = append(allErrs, field.Invalid(fieldPath, instanceType, errMsg))
-	}
-	// FIXME: remove when supported has been added to the provider
-	// https://github.com/hashicorp/terraform-provider-azurerm/issues/22058
-	if diskNVMeVMFamilies.Has(family) {
-		errMsg := fmt.Sprintf("%s is not currently supported but might be in a future release", family)
 		allErrs = append(allErrs, field.Invalid(fieldPath, instanceType, errMsg))
 	}
 
@@ -407,7 +433,7 @@ func ValidateInstanceType(client API, fieldPath *field.Path, region, instanceTyp
 func validateInstanceTypes(client API, meta *Metadata, ic *types.InstallConfig) field.ErrorList {
 	allErrs := field.ErrorList{}
 
-	var securityType aztypes.SecurityTypes
+	var defaultSecurityType aztypes.SecurityTypes
 
 	defaultDiskType := aztypes.DefaultDiskType
 	defaultInstanceType := ""
@@ -433,7 +459,7 @@ func validateInstanceTypes(client API, meta *Metadata, ic *types.InstallConfig) 
 			defaultZones = ic.Platform.Azure.DefaultMachinePlatform.Zones
 		}
 		if ic.Platform.Azure.DefaultMachinePlatform.Settings != nil {
-			securityType = ic.Platform.Azure.DefaultMachinePlatform.Settings.SecurityType
+			defaultSecurityType = ic.Platform.Azure.DefaultMachinePlatform.Settings.SecurityType
 		}
 	}
 
@@ -446,6 +472,7 @@ func validateInstanceTypes(client API, meta *Metadata, ic *types.InstallConfig) 
 		zones := ic.ControlPlane.Platform.Azure.Zones
 		architecture := ic.ControlPlane.Architecture
 
+		securityType := defaultSecurityType
 		if ic.ControlPlane.Platform.Azure.Settings != nil {
 			securityType = ic.ControlPlane.Platform.Azure.Settings.SecurityType
 		}
@@ -482,6 +509,7 @@ func validateInstanceTypes(client API, meta *Metadata, ic *types.InstallConfig) 
 			zones := compute.Platform.Azure.Zones
 			architecture := compute.Architecture
 
+			securityType := defaultSecurityType
 			if compute.Platform.Azure.Settings != nil {
 				securityType = compute.Platform.Azure.Settings.SecurityType
 			}
@@ -525,7 +553,7 @@ func validateInstanceTypes(client API, meta *Metadata, ic *types.InstallConfig) 
 		fieldPath := field.NewPath("platform", "azure", "defaultMachinePlatform")
 		ultraSSDEnabled := strings.EqualFold(defaultUltraSSDCapability, "Enabled")
 		allErrs = append(allErrs, ValidateInstanceType(client, fieldPath,
-			ic.Azure.Region, defaultInstanceType, defaultDiskType, minReq, ultraSSDEnabled, defaultVMNetworkingType, defaultZones, architecture, securityType, nil)...)
+			ic.Azure.Region, defaultInstanceType, defaultDiskType, minReq, ultraSSDEnabled, defaultVMNetworkingType, defaultZones, architecture, defaultSecurityType, nil)...)
 	}
 	return allErrs
 }
@@ -751,6 +779,7 @@ func ValidateForProvisioning(client API, ic *types.InstallConfig) error {
 	allErrs = append(allErrs, validateResourceGroup(client, field.NewPath("platform").Child("azure"), ic.Azure)...)
 	allErrs = append(allErrs, ValidateDiskEncryptionSet(client, ic)...)
 	allErrs = append(allErrs, ValidateSecurityProfileDiskEncryptionSet(client, ic)...)
+	allErrs = append(allErrs, ValidateCapacityReservationGroup(client, ic)...)
 	if ic.Azure.CloudName == aztypes.StackCloud {
 		allErrs = append(allErrs, checkAzureStackClusterOSImageSet(ic.Azure.ClusterOSImage, field.NewPath("platform").Child("azure"))...)
 	}

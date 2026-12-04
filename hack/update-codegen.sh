@@ -1,4 +1,4 @@
-#!/bin/bash -xe
+#!/bin/bash -e
 
 HIVE_ROOT=$(dirname ${BASH_SOURCE})/..
 pushd $HIVE_ROOT
@@ -17,6 +17,8 @@ pushd "${HIVE_ROOT}/apis"
 kube::codegen::gen_helpers \
   --boilerplate "${HIVE_ROOT}/hack/boilerplate.go.txt" \
   "${HIVE_ROOT}/apis"
-# the gen_helpers function clobbers the vendor folder, so we have to restore it
-git restore "${HIVE_ROOT}/apis/vendor"
 popd
+# gen_helpers runs `go` inside apis and can disturb apis/vendor. Callers
+# (the update-vendor-after-codegen target) revendor afterwards. Do not
+# `git restore` apis/vendor: that throws away a vendor directory update-modules
+# just wrote and puts back whatever was last committed.

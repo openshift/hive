@@ -40,7 +40,7 @@ func ClusterAPIMachineSets(in *MachineSetInput) ([]capa.AWSMachineTemplate, []ca
 
 	instanceProfile := mpool.IAMProfile
 	if len(instanceProfile) == 0 {
-		instanceProfile = fmt.Sprintf("%s-worker-profile", in.ClusterID)
+		instanceProfile = fmt.Sprintf("%s-%s-profile", in.ClusterID, in.Role)
 	}
 
 	tags, err := CapaTagsFromUserTags(in.ClusterID, in.InstallConfigPlatformAWS.UserTags)
@@ -70,9 +70,9 @@ func ClusterAPIMachineSets(in *MachineSetInput) ([]capa.AWSMachineTemplate, []ca
 			publicSubnet = subnet.Public
 			subnetRef.ID = ptr.To(subnet.ID)
 		} else {
-			subnetInternetScope := "private"
+			subnetInternetScope := subnetScopePrivate
 			if publicSubnet {
-				subnetInternetScope = "public"
+				subnetInternetScope = subnetScopePublic
 			}
 			subnetRef.Filters = []capa.Filter{
 				{

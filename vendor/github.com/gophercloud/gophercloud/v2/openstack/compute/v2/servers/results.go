@@ -27,11 +27,11 @@ func (r serverResult) Extract() (*Server, error) {
 }
 
 func (r serverResult) ExtractInto(v any) error {
-	return r.Result.ExtractIntoStructPtr(v, "server")
+	return r.ExtractIntoStructPtr(v, "server")
 }
 
 func ExtractServersInto(r pagination.Page, v any) error {
-	return r.(ServerPage).Result.ExtractIntoSlicePtr(v, "servers")
+	return r.(ServerPage).ExtractIntoSlicePtr(v, "servers")
 }
 
 // CreateResult is the response from a Create operation. Call its Extract
@@ -119,11 +119,11 @@ func decryptPassword(encryptedPassword string, privateKey *rsa.PrivateKey) (stri
 
 	n, err := base64.StdEncoding.Decode(b64EncryptedPassword, []byte(encryptedPassword))
 	if err != nil {
-		return "", fmt.Errorf("Failed to base64 decode encrypted password: %s", err)
+		return "", fmt.Errorf("failed to base64 decode encrypted password: %s", err)
 	}
 	password, err := rsa.DecryptPKCS1v15(nil, privateKey, b64EncryptedPassword[0:n])
 	if err != nil {
-		return "", fmt.Errorf("Failed to decrypt password: %s", err)
+		return "", fmt.Errorf("failed to decrypt password: %s", err)
 	}
 
 	return string(password), nil
@@ -159,7 +159,7 @@ func (r CreateImageResult) extractImageIDFromLocationHeader() (string, error) {
 
 	imageID := path.Base(u.Path)
 	if imageID == "." || imageID == "/" {
-		return "", fmt.Errorf("Failed to parse the ID of newly created image: %s", u)
+		return "", fmt.Errorf("failed to parse the ID of newly created image: %s", u)
 	}
 
 	return imageID, nil
@@ -436,6 +436,17 @@ func (r ServerPage) IsEmpty() (bool, error) {
 		return true, nil
 	}
 
+	if r.Err != nil {
+		return true, r.Err
+	}
+
+	// Body is already decoded by pagination.PageResultFrom; avoid re-encoding it.
+	if body, ok := r.Body.(map[string]any); ok {
+		if n, ok := decodedServerCount(body["servers"]); ok {
+			return n == 0, nil
+		}
+	}
+
 	s, err := ExtractServers(r)
 	return len(s) == 0, err
 }
@@ -443,6 +454,16 @@ func (r ServerPage) IsEmpty() (bool, error) {
 // NextPageURL uses the response's embedded link reference to navigate to the
 // next page of results.
 func (r ServerPage) NextPageURL() (string, error) {
+	if r.Err != nil {
+		return "", r.Err
+	}
+
+	if body, ok := r.Body.(map[string]any); ok {
+		if links, ok := decodedServerLinks(body["servers_links"]); ok {
+			return gophercloud.ExtractNextURL(links)
+		}
+	}
+
 	var s struct {
 		Links []gophercloud.Link `json:"servers_links"`
 	}
@@ -451,6 +472,55 @@ func (r ServerPage) NextPageURL() (string, error) {
 		return "", err
 	}
 	return gophercloud.ExtractNextURL(s.Links)
+}
+
+// decodedServerCount counts the servers in an already decoded body. It only
+// checks that servers is a list of objects and does not validate the fields of
+// each server; a type mismatch inside a server surfaces from ExtractServers.
+// The second return is false when the value needs the generic decode path,
+// which also reports its errors.
+func decodedServerCount(raw any) (int, bool) {
+	items, ok := raw.([]any)
+	if !ok {
+		return 0, false
+	}
+
+	for _, item := range items {
+		if _, ok := item.(map[string]any); !ok {
+			return 0, false
+		}
+	}
+	return len(items), true
+}
+
+// decodedServerLinks reads servers_links from an already decoded body. The
+// second return is false when the value needs the generic decode path.
+func decodedServerLinks(raw any) ([]gophercloud.Link, bool) {
+	if raw == nil {
+		return nil, true
+	}
+
+	items, ok := raw.([]any)
+	if !ok {
+		return nil, false
+	}
+
+	links := make([]gophercloud.Link, 0, len(items))
+	for _, item := range items {
+		m, ok := item.(map[string]any)
+		if !ok {
+			return nil, false
+		}
+
+		href, hrefOK := m["href"].(string)
+		rel, relOK := m["rel"].(string)
+		if !hrefOK || !relOK {
+			return nil, false
+		}
+
+		links = append(links, gophercloud.Link{Href: href, Rel: rel})
+	}
+	return links, true
 }
 
 // ExtractServers interprets the results of a single page from a List() call,

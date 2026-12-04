@@ -101,6 +101,9 @@ func (a *InstallConfig) Generate(ctx context.Context, parents asset.Parents) err
 	a.Config.BareMetal = platform.BareMetal
 	a.Config.Ovirt = platform.Ovirt
 	a.Config.PowerVS = platform.PowerVS
+	if a.Config.PowerVS != nil && baseDomain.PowerVSVPC != "" {
+		a.Config.PowerVS.VPC = baseDomain.PowerVSVPC
+	}
 	a.Config.PowerVC = platform.PowerVC
 	a.Config.Nutanix = platform.Nutanix
 
@@ -176,18 +179,31 @@ func (a *InstallConfig) finishAzure() error {
 		defaultConfig.OSDisk.DiskEncryptionSet.SubscriptionID == "" {
 		a.Config.Azure.DefaultMachinePlatform.OSDisk.DiskEncryptionSet.SubscriptionID = session.Credentials.SubscriptionID
 	}
+	if defaultConfig != nil && defaultConfig.CapacityReservationGroup != nil &&
+		defaultConfig.CapacityReservationGroup.SubscriptionID == "" {
+		a.Config.Azure.DefaultMachinePlatform.CapacityReservationGroup.SubscriptionID = session.Credentials.SubscriptionID
+	}
 
-	if a.Config.ControlPlane != nil && a.Config.ControlPlane.Platform.Azure != nil &&
-		a.Config.ControlPlane.Platform.Azure.OSDisk.DiskEncryptionSet != nil {
-		if a.Config.ControlPlane.Platform.Azure.OSDisk.DiskEncryptionSet.SubscriptionID == "" {
-			a.Config.ControlPlane.Platform.Azure.OSDisk.DiskEncryptionSet.SubscriptionID = session.Credentials.SubscriptionID
+	if a.Config.ControlPlane != nil && a.Config.ControlPlane.Platform.Azure != nil {
+		controlPlane := a.Config.ControlPlane.Platform.Azure
+		if controlPlane.OSDisk.DiskEncryptionSet != nil && controlPlane.OSDisk.DiskEncryptionSet.SubscriptionID == "" {
+			controlPlane.OSDisk.DiskEncryptionSet.SubscriptionID = session.Credentials.SubscriptionID
+		}
+		if controlPlane.CapacityReservationGroup != nil && controlPlane.CapacityReservationGroup.SubscriptionID == "" {
+			controlPlane.CapacityReservationGroup.SubscriptionID = session.Credentials.SubscriptionID
 		}
 	}
 
 	for _, compute := range a.Config.Compute {
-		if compute.Platform.Azure != nil && compute.Platform.Azure.OSDisk.DiskEncryptionSet != nil &&
-			compute.Platform.Azure.OSDisk.DiskEncryptionSet.SubscriptionID == "" {
-			compute.Platform.Azure.OSDisk.DiskEncryptionSet.SubscriptionID = session.Credentials.SubscriptionID
+		if compute.Platform.Azure != nil {
+			if compute.Platform.Azure.OSDisk.DiskEncryptionSet != nil &&
+				compute.Platform.Azure.OSDisk.DiskEncryptionSet.SubscriptionID == "" {
+				compute.Platform.Azure.OSDisk.DiskEncryptionSet.SubscriptionID = session.Credentials.SubscriptionID
+			}
+			if compute.Platform.Azure.CapacityReservationGroup != nil &&
+				compute.Platform.Azure.CapacityReservationGroup.SubscriptionID == "" {
+				compute.Platform.Azure.CapacityReservationGroup.SubscriptionID = session.Credentials.SubscriptionID
+			}
 		}
 	}
 	return nil
@@ -241,7 +257,11 @@ func (a *InstallConfig) finish(ctx context.Context, filename string) error {
 		a.VSphere = icvsphere.NewMetadata()
 
 		for _, v := range a.Config.VSphere.VCenters {
-			_ = a.VSphere.AddCredentials(v.Server, v.Username, v.Password)
+			credentials, err := a.Config.VSphere.CredentialsForVCenter(v.Server)
+			if err != nil {
+				return errors.Wrapf(err, "failed to select credentials for vCenter %s", v.Server)
+			}
+			_ = a.VSphere.AddCredentials(v.Server, credentials.User, credentials.Password)
 		}
 	}
 

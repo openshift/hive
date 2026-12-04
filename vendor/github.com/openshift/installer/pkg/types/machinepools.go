@@ -1,6 +1,10 @@
 package types
 
 import (
+	"regexp"
+
+	"github.com/coreos/go-systemd/v22/unit"
+
 	"github.com/openshift/installer/pkg/types/aws"
 	"github.com/openshift/installer/pkg/types/azure"
 	"github.com/openshift/installer/pkg/types/baremetal"
@@ -92,6 +96,88 @@ type DiskEtcd struct {
 	PlatformDiskID string `json:"platformDiskID,omitempty"`
 }
 
+// diskLabelUnsafeChars matches every character that is not allowed in a disk
+// partition label.
+var diskLabelUnsafeChars = regexp.MustCompile(`[^a-zA-Z0-9]+`)
+
+// SanitizeDiskLabel strips the characters that are not allowed in a disk
+// partition label. This is the only definition of that transformation:
+// validation uses it to predict the labels that will be generated, and the
+// MachineConfig generator uses it to produce them, so the two cannot drift.
+func SanitizeDiskLabel(label string) string {
+	return diskLabelUnsafeChars.ReplaceAllString(label, "")
+}
+
+// MaxUnitNameLength is the longest unit name systemd loads.
+const MaxUnitNameLength = 255
+
+// MountUnitName returns the name of the systemd mount unit for mountPath. A
+// mount unit must be named after the systemd-escaped form of its mount point:
+// systemd refuses to load a unit whose name does not match Where= ("Where=
+// setting doesn't match unit name. Refusing."). Simply replacing "/" with "-"
+// is not that escaping - characters systemd escapes as \xHH, such as "-",
+// would be left as-is, and distinct paths ("-" and "/" are both rendered "-")
+// would collide on one unit name. This is the only definition of the unit
+// name: validation uses it to bound the name's length, and the MachineConfig
+// generator uses it to name the unit, so the two cannot drift.
+func MountUnitName(mountPath string) string {
+	return unit.UnitNamePathEscape(mountPath) + ".mount"
+}
+
+// PlatformDiskID returns the identifier that pairs this disk setup entry with a
+// platform data disk, along with whether the entry carries the configuration
+// block its type calls for.
+func (d *Disk) PlatformDiskID() (string, bool) {
+	switch d.Type {
+	case Etcd:
+		if d.Etcd != nil {
+			return d.Etcd.PlatformDiskID, true
+		}
+	case Swap:
+		if d.Swap != nil {
+			return d.Swap.PlatformDiskID, true
+		}
+	case UserDefined:
+		if d.UserDefined != nil {
+			return d.UserDefined.PlatformDiskID, true
+		}
+	}
+	return "", false
+}
+
+// MountPath returns the path this disk setup entry mounts its disk at, along
+// with whether the entry mounts a filesystem at all. Etcd disks always mount
+// at /var/lib/etcd, user-defined disks at their configured mount path, and
+// swap disks mount nothing. This is the only definition of the etcd mount
+// path: validation and the MachineConfig generation both resolve it through
+// here, so the two cannot drift.
+func (d *Disk) MountPath() (string, bool) {
+	switch d.Type {
+	case Etcd:
+		if d.Etcd != nil {
+			return "/var/lib/etcd", true
+		}
+	case UserDefined:
+		if d.UserDefined != nil {
+			return d.UserDefined.MountPath, true
+		}
+	}
+	return "", false
+}
+
+// MachineConfigLabel returns the sanitized partition label this disk setup
+// entry resolves to. Etcd and swap disks are labelled after their type,
+// user-defined disks after their platform disk ID. The label also names the
+// generated MachineConfig, so two entries in one pool resolving to the same
+// label overwrite each other.
+func (d *Disk) MachineConfigLabel() string {
+	label := string(d.Type)
+	if d.Type == UserDefined && d.UserDefined != nil {
+		label = d.UserDefined.PlatformDiskID
+	}
+	return SanitizeDiskLabel(label)
+}
+
 // MachinePool is a pool of machines to be installed.
 type MachinePool struct {
 	// Name is the name of the machine pool.
@@ -131,13 +217,17 @@ type MachinePool struct {
 	// +optional
 	DiskSetup []Disk `json:"diskSetup,omitempty"`
 
-	// Management is the API that will be used for machine management in the cluster.
-	// Using this field for control plane machines requires the ClusterAPIControlPlaneInstall feature gate.
-	// Using this field for compute machines requires the ClusterAPIComputeInstall feature gate.
-	// Supported platforms: aws
-	// Default is ClusterAPI.
+	// Management specifies the API used to provision and manage the machines
+	// in this pool: Cluster API or Machine API.
 	//
-	// +kubebuilder:default=ClusterAPI
+	// ClusterAPI is only supported for AWS compute pools ("worker" and "edge")
+	// with the ClusterAPIMachineManagementAWS feature gate enabled.
+	//
+	// When management is unset, the platform is AWS, the pool is a compute pool,
+	// and the ClusterAPIMachineManagementAWS feature gate is enabled, management
+	// defaults to ClusterAPI. Otherwise it remains unset and the machines are
+	// managed by the Machine API.
+	//
 	// +kubebuilder:validation:Enum=ClusterAPI;MachineAPI
 	// +optional
 	Management MachineManagementAPI `json:"management,omitempty"`

@@ -40,7 +40,7 @@ See the [Developing Hive](./docs/developing.md) guide for detailed setup instruc
 Before submitting a Pull Request, ensure that all tests pass and the code is verified.
 
 ```bash
-# Verify generated code and formatting
+# Regenerate, then fail if that changed the tree. Also vets.
 make verify
 
 # Run unit tests (excludes e2e tests)
@@ -48,12 +48,13 @@ make test
 ```
 
 ### Dependency Management
-For trivial dependency version bumps, the following should suffice:
+Bump the requirement in the root `go.mod` (or add the import in code), then:
+
 ```bash
-make vendor   # Update vendor directory
-make modcheck # Validate root vs apis/ module versions
-make modfix   # Sync apis/ module versions with the root
+make update
 ```
+
+That tidies the root module, copies shared dependency versions onto `apis/go.mod`, tidies `apis`, vendors either tree when it does not already match, and regenerates code. `make modcheck` only reports drift; `make modfix` is the copy step `update` already runs.
 
 For more complex dependencies, such as openshift/installer or k8s, see [developing.md](docs/developing.md#dependency-management).
 

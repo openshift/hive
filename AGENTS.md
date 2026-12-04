@@ -25,21 +25,20 @@ The project uses `make` for automation. All commands should be run from the repo
 
 ### Development
 ```bash
-make update # updates generated code
+make update # tidy/modfix/vendor (if needed) and regenerate code; idempotent
 make build # compiles the project binaries
 make clean # cleans up build artifacts
-make all # runs vendor, update, test, and build in sequence
+make all # runs update, test, and build in sequence
 
-# Dependency management
-make vendor # updates vendor directory
+# Dependency checks (make update already syncs root and apis)
 make modcheck # checks for dependency mismatches between root and submodules
-make modfix # fixes dependency mismatches automatically
+make modfix # copies shared root requirements onto apis/go.mod
 ```
 
 ### Testing
 ```bash
 make test # runs unit tests (excludes e2e tests)
-make verify # verifies generated code and formatting
+make verify # runs make update, fails if the tree changed, then vets
 ```
 
 **Note**: `make test` runs unit tests for `./pkg/...`, `./cmd/...`, `./contrib/...`, and submodules. E2E tests are excluded and must be run separately using `make test-e2e`, `make test-e2e-pool`, etc.

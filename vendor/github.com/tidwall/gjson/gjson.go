@@ -2976,7 +2976,7 @@ func execModifier(json, path string) (pathOut, res string, ok bool) {
 func unwrap(json string) string {
 	json = trim(json)
 	if len(json) >= 2 && (json[0] == '[' || json[0] == '{') {
-		json = json[1 : len(json)-1]
+		json = trim(json[1 : len(json)-1])
 	}
 	return json
 }
@@ -3285,11 +3285,13 @@ func modJoin(json, arg string) string {
 			if !value.IsObject() {
 				return true
 			}
-			if idx > 0 {
-				out = append(out, ',')
+			if uw := unwrap(value.Raw); len(uw) > 0 {
+				if idx > 0 {
+					out = append(out, ',')
+				}
+				out = append(out, uw...)
+				idx++
 			}
-			out = append(out, unwrap(value.Raw)...)
-			idx++
 			return true
 		})
 	} else {

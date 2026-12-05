@@ -47,7 +47,7 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 	github.com/stretchr/testify v1.12.1
-	github.com/tidwall/gjson v1.20.5
+	github.com/tidwall/gjson v1.20.7
 	github.com/vmware/govmomi v0.53.0
 	golang.org/x/crypto v0.58.0
 	golang.org/x/lint v0.0.0-20241112194109-818c5a804067

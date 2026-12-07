@@ -58,22 +58,22 @@ mod_hash() {
 # Same make process already converged these files. A later recipe in that
 # process (the usual `update-modules` target after the parse-time repair)
 # should not tidy again. The Makefile exports HIVE_MAKE_PID; a new `make`
-# has a different one.
-make_pid() {
-	printf '%s' "${HIVE_MAKE_PID:-${PPID}}"
-}
-
+# has a different one. A direct invocation leaves it unset: the shell's
+# PPID would be the same on the next run, and this stamp records only
+# go.mod hashes, so a new import would be skipped.
 already_tidied_this_make() {
 	local stamp=_output/modules-tidied
 	local stamp_pid stamp_hash
+	[[ -n "${HIVE_MAKE_PID:-}" ]] || return 1
 	[[ -f "$stamp" ]] || return 1
 	read -r stamp_pid stamp_hash <"$stamp" || return 1
-	[[ "$stamp_pid" == "$(make_pid)" && "$stamp_hash" == "$(mod_hash)" ]]
+	[[ "$stamp_pid" == "$HIVE_MAKE_PID" && "$stamp_hash" == "$(mod_hash)" ]]
 }
 
 mark_tidied() {
+	[[ -n "${HIVE_MAKE_PID:-}" ]] || return 0
 	mkdir -p _output
-	echo "$(make_pid) $(mod_hash)" >_output/modules-tidied
+	echo "${HIVE_MAKE_PID} $(mod_hash)" >_output/modules-tidied
 }
 
 tidy_fixpoint() {
@@ -106,7 +106,8 @@ vendor_matches() {
 # Root vendor contains a copy of the apis packages it imports. go.mod can
 # match modules.txt while that copy is missing newly generated files.
 # Test-only files and unimported packages are not vendored; only compare
-# packages that already have files in the vendor tree.
+# packages that already have files in the vendor tree. Packages not yet
+# copied at all are root_apis_imports_unvendored's job.
 apis_copy_stale() {
 	local dst="vendor/github.com/openshift/hive/apis"
 	local f rel dir base src any
@@ -140,6 +141,36 @@ apis_copy_stale() {
 	return 1
 }
 
+# go list -mod=vendor -m only checks that go.mod and modules.txt name the
+# same modules. A new package in the replaced apis module adds no
+# requirement, and apis_copy_stale never visits a directory vendor/ does
+# not already have. List the apis packages this module builds or tests
+# (the replace makes them visible without vendor/) and require each one
+# in vendor/modules.txt with its sources copied.
+root_apis_imports_unvendored() {
+	local list pkg f base any
+	if ! list=$(go list -mod=readonly -test -deps -f '{{if .Module}}{{if eq .Module.Path "github.com/openshift/hive/apis"}}{{.ImportPath}}{{end}}{{end}}' ./...); then
+		echo "update-modules: cannot list imported apis packages; revendoring root" >&2
+		return 0
+	fi
+	while IFS= read -r pkg; do
+		[[ -n "$pkg" ]] || continue
+		if ! grep -qxF "$pkg" vendor/modules.txt; then
+			return 0
+		fi
+		any=0
+		for f in "vendor/${pkg}"/*.go; do
+			[[ -e "$f" ]] || continue
+			base="$(basename "$f")"
+			[[ "$base" == *_test.go ]] && continue
+			any=1
+			break
+		done
+		[[ "$any" -eq 1 ]] || return 0
+	done <<<"$list"
+	return 1
+}
+
 ensure_vendor() {
 	local vendored_root=0
 	if vendor_matches apis; then
@@ -157,6 +188,11 @@ ensure_vendor() {
 	fi
 	if [[ "$vendored_root" -eq 0 ]] && apis_copy_stale; then
 		echo "update-modules: root vendor copy of apis is stale; revendoring root"
+		go mod vendor
+		vendored_root=1
+	fi
+	if [[ "$vendored_root" -eq 0 ]] && root_apis_imports_unvendored; then
+		echo "update-modules: root vendor is missing imported apis packages; revendoring root"
 		go mod vendor
 	fi
 }

@@ -336,7 +336,7 @@ This will exit nonzero if any discrepancies are found, and the output will denot
 are mismatched. For example:
 ```
 $ make modcheck
-go run ./hack/modcheck.go
+go run -mod=readonly ./hack/modcheck.go
 XX require github.com/go-logr/logr: root(v1.2.2) apis(v1.2.0)
 XX require github.com/google/gofuzz: root(v1.2.0) apis(v1.1.0)
 exit status 1

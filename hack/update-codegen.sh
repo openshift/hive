@@ -18,7 +18,7 @@ kube::codegen::gen_helpers \
   --boilerplate "${HIVE_ROOT}/hack/boilerplate.go.txt" \
   "${HIVE_ROOT}/apis"
 popd
-# gen_helpers runs `go` inside apis and can disturb apis/vendor. Callers
-# (the update-vendor-after-codegen target) revendor afterwards. Do not
+# gen_helpers runs `go` inside apis and deletes zz_generated files under
+# apis/vendor. The update-codegen target revendors apis afterwards. Do not
 # `git restore` apis/vendor: that throws away a vendor directory update-modules
 # just wrote and puts back whatever was last committed.

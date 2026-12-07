@@ -32,7 +32,16 @@ endif
 # is parsed. When go.mod has moved and vendor/ has not, that list fails and
 # every later build target is empty. Repair first; a consistent tree only
 # pays for the two probes. `make clean` / `make help` do not need modules.
-ifeq ($(filter-out clean help,$(or $(MAKECMDGOALS),all)),)
+# `make modcheck` only reports drift, and `make modfix` only copies shared
+# requirements; neither may repair. `make -n` must not repair because
+# $(shell) is not suppressed by dry-run. Short flags are the first word of
+# MAKEFLAGS; long options follow a leading space, and firstword skips that
+# space, so `n` inside `--no-print-directory` would look like dry-run.
+# Prepending `-` yields `-n` for a real dry-run and `-` when no short flags
+# are set.
+ifneq ($(findstring n,$(firstword -$(MAKEFLAGS))),)
+_module_probe := ok
+else ifeq ($(filter-out clean help modcheck modfix,$(or $(MAKECMDGOALS),all)),)
 _module_probe := ok
 else
 _module_probe := $(shell \
@@ -207,20 +216,19 @@ deploy: ensure-kustomize install
 	# Create a default basic HiveConfig so the operator will deploy Hive
 	oc process --local=true -p HIVE_NS=${HIVE_NS} -p LOG_LEVEL=${LOG_LEVEL} -f config/templates/hiveconfig.yaml | oc apply -f -
 
-# Deepcopy generation, then a vendor refresh so root's copy of apis picks up
-# zz_generated files and apis/vendor is repaired if codegen disturbed it.
-# Tool builds run first: they read vendor/ and must not overlap that refresh.
+# Deepcopy generation. gen_helpers deletes zz_generated files under
+# apis/vendor; revendor apis before this target returns so a standalone
+# `make update-codegen` leaves that tree usable. Root's copy of apis is
+# refreshed later, after tool builds that read vendor/.
 .PHONY: update-codegen
 update-codegen: update-modules
 	hack/update-codegen.sh
+	(cd apis && go mod vendor)
 
 .PHONY: update-vendor-after-codegen
 update-vendor-after-codegen: update-codegen controller-gen-bin install-tools
-	# gen_helpers deletes every zz_generated.*.go under apis/, including
-	# apis/vendor. modules.txt still matches, so a version check will not
-	# notice. Put the dependency sources back, then refresh root's copy of
+	# update-codegen already restored apis/vendor. Refresh root's copy of
 	# apis if codegen changed those files.
-	(cd apis && go mod vendor)
 	bash hack/update-modules.sh --vendor-only
 
 # Build the template file used for direct (OLM-less) deploy by app-sre.
@@ -333,11 +341,11 @@ build: build-operator
 
 .PHONY: modcheck
 modcheck:
-	go run $(GO_MOD_FLAGS) ./hack/modcheck.go
+	go run -mod=readonly ./hack/modcheck.go
 
 .PHONY: modfix
 modfix:
-	go run $(GO_MOD_FLAGS) ./hack/modcheck.go --fix
+	go run -mod=readonly ./hack/modcheck.go --fix
 
 .PHONY: install-tools
 install-tools: update-modules

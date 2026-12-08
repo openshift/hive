@@ -643,6 +643,13 @@ func (r *ReconcileClusterPool) applyRoleBinding(desired, observed *rbacv1.RoleBi
 	key := client.ObjectKey{Namespace: desired.GetNamespace(), Name: desired.GetName()}
 	logger = logger.WithField("rolebinding", key)
 
+	// Subjects are aggregated across multiple RoleBindings in reconcileRBAC in
+	// non-deterministic List order. Sort them into a canonical order so the
+	// object we create/persist is stable and the order-sensitive
+	// reflect.DeepEqual comparison below does not report a spurious diff (which
+	// would trigger an Update on every reconcile).
+	sortSubjects(desired.Subjects)
+
 	switch err := r.Client.Get(context.Background(), key, observed); {
 	case apierrors.IsNotFound(err):
 		logger.Info("creating rolebinding")
@@ -656,6 +663,10 @@ func (r *ReconcileClusterPool) applyRoleBinding(desired, observed *rbacv1.RoleBi
 		return errors.Wrap(err, "could not get rolebinding")
 	}
 
+	// Sort the observed subjects too so a binding that was persisted in a
+	// different order (e.g. by an older Hive version) compares equal and does
+	// not churn.
+	sortSubjects(observed.Subjects)
 	if reflect.DeepEqual(observed.Subjects, desired.Subjects) && reflect.DeepEqual(observed.RoleRef, desired.RoleRef) {
 		return nil
 	}
@@ -674,6 +685,24 @@ func (r *ReconcileClusterPool) applyRoleBinding(desired, observed *rbacv1.RoleBi
 	}
 
 	return nil
+}
+
+// sortSubjects sorts RBAC subjects into a stable, canonical order (by Kind,
+// APIGroup, Namespace, then Name) so that two logically-equivalent subject sets
+// compare equal regardless of the order in which they were aggregated.
+func sortSubjects(subjects []rbacv1.Subject) {
+	sort.Slice(subjects, func(i, j int) bool {
+		if subjects[i].Kind != subjects[j].Kind {
+			return subjects[i].Kind < subjects[j].Kind
+		}
+		if subjects[i].APIGroup != subjects[j].APIGroup {
+			return subjects[i].APIGroup < subjects[j].APIGroup
+		}
+		if subjects[i].Namespace != subjects[j].Namespace {
+			return subjects[i].Namespace < subjects[j].Namespace
+		}
+		return subjects[i].Name < subjects[j].Name
+	})
 }
 
 func (r *ReconcileClusterPool) addClusters(

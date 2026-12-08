@@ -224,6 +224,28 @@ var tlsGroupToCurveID = map[configv1.TLSGroup]tls.CurveID{
 	configv1.TLSGroupSecP384r1MLKEM1024: tls.SecP384r1MLKEM1024,
 }
 
+// curveIDToTLSGroup is the reverse mapping of tlsGroupToCurveID.
+// Built automatically from tlsGroupToCurveID at package initialization.
+var curveIDToTLSGroup = buildCurveIDToTLSGroupMapOrDie()
+
+func buildCurveIDToTLSGroupMapOrDie() map[tls.CurveID]configv1.TLSGroup {
+	reverseMap := make(map[tls.CurveID]configv1.TLSGroup, len(tlsGroupToCurveID))
+	for group, curveID := range tlsGroupToCurveID {
+		if existing, exists := reverseMap[curveID]; exists {
+			panic(fmt.Sprintf("duplicate curve ID %d: both %q and %q map to it", curveID, existing, group))
+		}
+		reverseMap[curveID] = group
+	}
+	return reverseMap
+}
+
+// CurveIDToTLSGroup converts a curve ID to its corresponding TLS group name.
+// Returns the group name and true if found, empty string and false otherwise.
+func CurveIDToTLSGroup(curveID tls.CurveID) (configv1.TLSGroup, bool) {
+	groupName, ok := curveIDToTLSGroup[curveID]
+	return groupName, ok
+}
+
 // CipherSuitesToNamesOrDie given a list of cipher suites as ints, return their readable names
 func CipherSuitesToNamesOrDie(intVals []uint16) []string {
 	ret := []string{}
@@ -393,6 +415,33 @@ func TLSGroupsToCurveIDs(groups []configv1.TLSGroup) ([]tls.CurveID, []configv1.
 	}
 
 	return curves, unrecognized
+}
+
+// TLSGroupsToCurvePreferences converts OpenShift TLS group names to the numeric
+// curve IDs accepted by Kubernetes SecureServingOptions. T permits both the
+// API's []TLSGroup and []string values stored in observed configuration.
+// Unrecognized groups are omitted from the curve preferences and returned to
+// the caller.
+func TLSGroupsToCurvePreferences[T ~string](groups []T) ([]int32, []T) {
+	tlsGroups := make([]configv1.TLSGroup, len(groups))
+	for i, group := range groups {
+		tlsGroups[i] = configv1.TLSGroup(group)
+	}
+
+	curveIDs, unrecognizedTLSGroups := TLSGroupsToCurveIDs(tlsGroups)
+	curvePreferences := make([]int32, len(curveIDs))
+	for i, curveID := range curveIDs {
+		curvePreferences[i] = int32(curveID)
+	}
+	// Preserve nil when every group is recognized, matching TLSGroupsToCurveIDs.
+	var unrecognizedGroups []T
+	if len(unrecognizedTLSGroups) > 0 {
+		unrecognizedGroups = make([]T, len(unrecognizedTLSGroups))
+		for i, group := range unrecognizedTLSGroups {
+			unrecognizedGroups[i] = T(group)
+		}
+	}
+	return curvePreferences, unrecognizedGroups
 }
 
 // ValidTLSGroups returns the recognized TLS group names, sorted alphabetically.

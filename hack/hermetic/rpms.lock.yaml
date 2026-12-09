@@ -137,13 +137,13 @@ arches:
     name: gdbm-libs
     evr: 1:1.23-1.el9
     sourcerpm: gdbm-1.23-1.el9.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/g/glib2-2.68.4-29.el9_9.1.aarch64.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/g/glib2-2.68.4-29.el9_9.2.aarch64.rpm
     repoid: ubi-9-for-aarch64-baseos-rpms
-    size: 2744794
-    checksum: sha256:18e29dc8ecfd38775c26691d5f0031e6f17f658e3ee392cd0675baffd8291ff5
+    size: 2745573
+    checksum: sha256:bd3081c7f7e35e143ea480a91acbb4f148ed43e52b671de0fb5c7f48a5b66f5d
     name: glib2
-    evr: 2.68.4-29.el9_9.1
-    sourcerpm: glib2-2.68.4-29.el9_9.1.src.rpm
+    evr: 2.68.4-29.el9_9.2
+    sourcerpm: glib2-2.68.4-29.el9_9.2.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/g/glibc-2.34-290.el9_9.aarch64.rpm
     repoid: ubi-9-for-aarch64-baseos-rpms
     size: 1814067
@@ -508,13 +508,13 @@ arches:
     name: libxml2
     evr: 2.9.13-18.el9_9.1
     sourcerpm: libxml2-2.9.13-18.el9_9.1.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/l/libzstd-1.5.5-1.el9.aarch64.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/l/libzstd-1.5.5-1.el9_9.1.aarch64.rpm
     repoid: ubi-9-for-aarch64-baseos-rpms
-    size: 283159
-    checksum: sha256:1229ed44dc7a68278682d7697c41d0abd7daedd242d90c6dc58a9aa6e76f9e6f
+    size: 286478
+    checksum: sha256:cfa1afc3262a1114887e4cfbd7f8c68559e69219e7ab4a1721148cdb9ccf1f49
     name: libzstd
-    evr: 1.5.5-1.el9
-    sourcerpm: zstd-1.5.5-1.el9.src.rpm
+    evr: 1.5.5-1.el9_9.1
+    sourcerpm: zstd-1.5.5-1.el9_9.1.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/l/lz4-libs-1.9.3-5.el9.aarch64.rpm
     repoid: ubi-9-for-aarch64-baseos-rpms
     size: 70696
@@ -890,13 +890,13 @@ arches:
     name: gdbm-libs
     evr: 1:1.23-1.el9
     sourcerpm: gdbm-1.23-1.el9.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/g/glib2-2.68.4-29.el9_9.1.ppc64le.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/g/glib2-2.68.4-29.el9_9.2.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-baseos-rpms
-    size: 2891663
-    checksum: sha256:0d9e6e1be3d0a4fc607a7f8690b789bcb3c69b20c8f95d8a27da70e98f7c89f7
+    size: 2891246
+    checksum: sha256:4d290212bab45e08833991780ba0d45b786f7fd0d3826615118d7d249ab91318
     name: glib2
-    evr: 2.68.4-29.el9_9.1
-    sourcerpm: glib2-2.68.4-29.el9_9.1.src.rpm
+    evr: 2.68.4-29.el9_9.2
+    sourcerpm: glib2-2.68.4-29.el9_9.2.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/g/glibc-2.34-290.el9_9.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-baseos-rpms
     size: 2921912
@@ -1268,13 +1268,13 @@ arches:
     name: libxml2
     evr: 2.9.13-18.el9_9.1
     sourcerpm: libxml2-2.9.13-18.el9_9.1.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/l/libzstd-1.5.5-1.el9.ppc64le.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/l/libzstd-1.5.5-1.el9_9.1.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-baseos-rpms
-    size: 329280
-    checksum: sha256:c613b79b53a7d9b00bb33fac7971d412d8f9f9656436cdc8e451e4a805f53ee8
+    size: 332754
+    checksum: sha256:c545d715552e1fd9ba7e54d59c92b3b110fd492f708e3cf4e76470538aaaeb01
     name: libzstd
-    evr: 1.5.5-1.el9
-    sourcerpm: zstd-1.5.5-1.el9.src.rpm
+    evr: 1.5.5-1.el9_9.1
+    sourcerpm: zstd-1.5.5-1.el9_9.1.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/l/lz4-libs-1.9.3-5.el9.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-baseos-rpms
     size: 90452
@@ -1650,13 +1650,13 @@ arches:
     name: gdbm-libs
     evr: 1:1.23-1.el9
     sourcerpm: gdbm-1.23-1.el9.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/s390x/baseos/os/Packages/g/glib2-2.68.4-29.el9_9.1.s390x.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/s390x/baseos/os/Packages/g/glib2-2.68.4-29.el9_9.2.s390x.rpm
     repoid: ubi-9-for-s390x-baseos-rpms
-    size: 2724075
-    checksum: sha256:1deb8e17878604f6d23bf758015a80b19222fddaac9b60536d10698b2bdc151c
+    size: 2725898
+    checksum: sha256:5e4de298332e2b248badd3eabeb071b580a2d845c0ea15f6d30cdd4a83002831
     name: glib2
-    evr: 2.68.4-29.el9_9.1
-    sourcerpm: glib2-2.68.4-29.el9_9.1.src.rpm
+    evr: 2.68.4-29.el9_9.2
+    sourcerpm: glib2-2.68.4-29.el9_9.2.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/s390x/baseos/os/Packages/g/glibc-2.34-290.el9_9.s390x.rpm
     repoid: ubi-9-for-s390x-baseos-rpms
     size: 1791647
@@ -2021,13 +2021,13 @@ arches:
     name: libxml2
     evr: 2.9.13-18.el9_9.1
     sourcerpm: libxml2-2.9.13-18.el9_9.1.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/s390x/baseos/os/Packages/l/libzstd-1.5.5-1.el9.s390x.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/s390x/baseos/os/Packages/l/libzstd-1.5.5-1.el9_9.1.s390x.rpm
     repoid: ubi-9-for-s390x-baseos-rpms
-    size: 283786
-    checksum: sha256:168d08a885a564418b39c075756bbe77fd2f06ad501d7a61b7ac72cc33152e93
+    size: 287270
+    checksum: sha256:521f6cdcd30ac0444fa2204846853cc927a0546d6e7448d3a274383992c89a67
     name: libzstd
-    evr: 1.5.5-1.el9
-    sourcerpm: zstd-1.5.5-1.el9.src.rpm
+    evr: 1.5.5-1.el9_9.1
+    sourcerpm: zstd-1.5.5-1.el9_9.1.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/s390x/baseos/os/Packages/l/lz4-libs-1.9.3-5.el9.s390x.rpm
     repoid: ubi-9-for-s390x-baseos-rpms
     size: 71491
@@ -2403,13 +2403,13 @@ arches:
     name: gdbm-libs
     evr: 1:1.23-1.el9
     sourcerpm: gdbm-1.23-1.el9.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/g/glib2-2.68.4-29.el9_9.1.x86_64.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/g/glib2-2.68.4-29.el9_9.2.x86_64.rpm
     repoid: ubi-9-for-x86_64-baseos-rpms
-    size: 2776456
-    checksum: sha256:433410d8951cdeeed6df72212797ffb05259925ab498640dc5737a229c6afe62
+    size: 2776459
+    checksum: sha256:9d04375a3f36fd5d44b70a2c44e84dc1dec8f0ae0275383d04b210c9ef309713
     name: glib2
-    evr: 2.68.4-29.el9_9.1
-    sourcerpm: glib2-2.68.4-29.el9_9.1.src.rpm
+    evr: 2.68.4-29.el9_9.2
+    sourcerpm: glib2-2.68.4-29.el9_9.2.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/g/glibc-2.34-290.el9_9.x86_64.rpm
     repoid: ubi-9-for-x86_64-baseos-rpms
     size: 2086641
@@ -2767,13 +2767,13 @@ arches:
     name: libxml2
     evr: 2.9.13-18.el9_9.1
     sourcerpm: libxml2-2.9.13-18.el9_9.1.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/l/libzstd-1.5.5-1.el9.x86_64.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/l/libzstd-1.5.5-1.el9_9.1.x86_64.rpm
     repoid: ubi-9-for-x86_64-baseos-rpms
-    size: 304135
-    checksum: sha256:d8a149f0d8f217126642cc4b40199d631b940f7d227191cc2179f3158fd47f9e
+    size: 307630
+    checksum: sha256:1fa5a3a41918c66c21c70d24e383ddb05c8c104464aae61c2f0fde5b1f74c662
     name: libzstd
-    evr: 1.5.5-1.el9
-    sourcerpm: zstd-1.5.5-1.el9.src.rpm
+    evr: 1.5.5-1.el9_9.1
+    sourcerpm: zstd-1.5.5-1.el9_9.1.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/l/lz4-libs-1.9.3-5.el9.x86_64.rpm
     repoid: ubi-9-for-x86_64-baseos-rpms
     size: 70922

@@ -297,11 +297,9 @@ go get -u github.com/openshift/hive/apis@master
 
 If your work requires a change to dependencies, you need to update the vendored modules.
 
-* If you are upgrading an existing dependency, run `go get [module]`. If you are adding a dependency, then you should
-not need to do anything explicit for this step. The go tooling should pick up the dependency from the `import` directives
-that you added in code.
+* If you are upgrading an existing dependency, change the root `go.mod` requirement (or run `go get [module]`). If you are adding a dependency, the import in code is enough for the next tidy to pick it up.
 
-* Run `make vendor` to fetch changed dependencies.
+* Run `make update`. This tidies the root module, syncs shared requirements into `apis/go.mod`, vendors when `vendor/` does not match, and regenerates code.
 
 * Test that everything still compiles with changed files in place by running `make`.
 
@@ -314,7 +312,7 @@ that you added in code.
 If you delete the `vendor` directory which contains the necessary project dependencies, you can recreate it via the following command:
 
 ```
-make vendor
+make update
 ```
 
 ### Updating the Kubernetes dependencies
@@ -326,11 +324,7 @@ generated from the `root` module and therefore the version of all dependencies u
 root module, but making sure the dependecies of the submodule match those of the root module helps reduce divergence
 and dependency pain for consumers.
 
-So whenever the root module updates the Kubernetes ecosystem dependencies,
-
-1. Update the submodules to use the desired version of the Kubernetes ecosystem.
-
-2. Update the root module dependencies to the desired version of the Kubernetes ecosystem.
+So whenever the root module's Kubernetes dependencies change, edit the root `go.mod` and run `make update`. Shared requirements are copied onto `apis/go.mod` from the root.
 
 You can validate that the root and submodule dependencies match by running
 
@@ -342,7 +336,7 @@ This will exit nonzero if any discrepancies are found, and the output will denot
 are mismatched. For example:
 ```
 $ make modcheck
-go run ./hack/modcheck.go
+go run -mod=readonly ./hack/modcheck.go
 XX require github.com/go-logr/logr: root(v1.2.2) apis(v1.2.0)
 XX require github.com/google/gofuzz: root(v1.2.0) apis(v1.1.0)
 exit status 1
@@ -350,9 +344,7 @@ make: *** [Makefile:325: modcheck] Error 1
 ```
 In this example, address the first error by updating the version of the `require github.com/go-logr/logr` dependency in `apis/go.mod` from `v1.2.0` to `v1.2.2`.
 Repeat for the other errors until the output is clean.
-For convenience, `make modfix` will attempt to make these updates for you.
-
-Don't forget to `make vendor` when you're done to sync the vendor directories with your go.mod changes.
+`make update` does this itself: root `go.mod` is the source of truth, and update copies shared requirements onto `apis/go.mod` before vendoring. `make modfix` is that copy step alone.
 
 #### When to update Kubernetes dependencies
 
@@ -378,7 +370,7 @@ Basic flow for vendoring the latest OpenShift Installer:
 * If not already available, request a new tag from the installer team.
 * Edit `go.mod` and change the OpenShift Installer `require` to reference the new tag.
 * Compare the `replace` section of the OpenShift Installer `go.mod` with the `replace` section of the Hive `go.mod`. If the Hive `replace` section has the same module listed as the OpenShift Installer `replace` section, ensure that the Hive version matches the installer version. If it doesn't, change the Hive version to match.
-* Run `make vendor`. This make target runs both `go mod tidy` and `go mod vendor` which get the latest modules, cleanup unused modules and copy the moduels into the Hive git tree.
+* Run `make update`. That tidies both modules, keeps `apis/go.mod` aligned with the root for shared requirements, vendors when needed, and regenerates code. Re-run it after fixing any tidy or compile errors below; a second run should leave the tree unchanged.
 * If `go mod tidy` errors with a message like the following, then check Hive's usage of that package. In this case, the Hive import is importing an old version of the API. It needs to instead import v1beta1. Fix the hive code and re-run `go mod tidy`. This may need to be done multiple times.
 ```
 github.com/openshift/hive/pkg/controller/machinepool imports

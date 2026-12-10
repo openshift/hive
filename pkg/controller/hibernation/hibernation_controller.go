@@ -12,6 +12,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	log "github.com/sirupsen/logrus"
 
+	coordinationv1 "k8s.io/api/coordination/v1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -757,10 +758,47 @@ func (r *hibernationReconciler) nodesReady(cd *hivev1.ClusterDeployment, syncSet
 		logger.Info("Cluster is not reporting any nodes, waiting")
 		return false, nil
 	}
+	readyCondition := controllerutils.FindCondition(cd.Status.Conditions, hivev1.ClusterReadyCondition)
+	// The API can serve Ready=True from before hibernation even if the kubelet
+	// cannot authenticate after resuming. The True-to-False Hibernating
+	// transition anchors this check and the resume metrics, just as the
+	// Ready transition anchors HibernateAfter's running-time calculation.
+	// A later LastProbeTime could invalidate a heartbeat already received
+	// during this resume.
+	resumeStarted := hibernatingCondition.LastTransitionTime.Time
+	checkHeartbeat := readyCondition != nil && readyCondition.Status != corev1.ConditionTrue &&
+		hibernatingCondition.Status == corev1.ConditionFalse &&
+		hibernatingCondition.Reason == hivev1.HibernatingReasonResumingOrRunning &&
+		!resumeStarted.IsZero()
+
+	var nodesWithoutHeartbeat []string
 	for i := range nodeList.Items {
-		if !isNodeReady(&nodeList.Items[i]) {
-			logger.WithField("node", nodeList.Items[i].Name).Info("Node is not yet ready, waiting")
+		node := &nodeList.Items[i]
+		ready := nodeReadyCondition(node)
+		if ready == nil || ready.Status != corev1.ConditionTrue {
+			logger.WithField("node", node.Name).Info("Node is not yet ready, waiting")
 			return false, nil
+		}
+		if checkHeartbeat && ready.LastHeartbeatTime.Time.Before(resumeStarted) {
+			nodesWithoutHeartbeat = append(nodesWithoutHeartbeat, node.Name)
+		}
+	}
+	if len(nodesWithoutHeartbeat) > 0 {
+		// Kubelets renew their Leases more often than they report Node status.
+		// Either signal is enough to show the kubelet has contacted the API.
+		leases := &coordinationv1.LeaseList{}
+		if err := remoteClient.List(context.TODO(), leases, client.InNamespace(corev1.NamespaceNodeLease)); err != nil {
+			return false, errors.Wrap(err, "failed to fetch node leases")
+		}
+		renewedNodes := make(map[string]bool, len(leases.Items))
+		for _, lease := range leases.Items {
+			renewedNodes[lease.Name] = lease.Spec.RenewTime != nil && !lease.Spec.RenewTime.Time.Before(resumeStarted)
+		}
+		for _, node := range nodesWithoutHeartbeat {
+			if !renewedNodes[node] {
+				logger.WithField("node", node).Info("Node has not reported since resume, waiting")
+				return false, nil
+			}
 		}
 	}
 	logger.WithField("count", len(nodeList.Items)).Info("All cluster nodes are ready")
@@ -848,13 +886,13 @@ func (r *hibernationReconciler) checkCSRs(cd *hivev1.ClusterDeployment, remoteCl
 	return reconcile.Result{RequeueAfter: csrCheckInterval}, nil
 }
 
-func isNodeReady(node *corev1.Node) bool {
-	for _, c := range node.Status.Conditions {
-		if c.Type == corev1.NodeReady {
-			return c.Status == corev1.ConditionTrue
+func nodeReadyCondition(node *corev1.Node) *corev1.NodeCondition {
+	for i := range node.Status.Conditions {
+		if node.Status.Conditions[i].Type == corev1.NodeReady {
+			return &node.Status.Conditions[i]
 		}
 	}
-	return false
+	return nil
 }
 
 // shouldStopMachines decides if machines should be stopped

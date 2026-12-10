@@ -11,6 +11,7 @@ package scheme
 import (
 	appsv1 "k8s.io/api/apps/v1"
 	batchv1 "k8s.io/api/batch/v1"
+	coordinationv1 "k8s.io/api/coordination/v1"
 	corev1 "k8s.io/api/core/v1"
 	netv1 "k8s.io/api/networking/v1"
 
@@ -53,6 +54,7 @@ func init() {
 	autoscalingv1beta1.SchemeBuilder.AddToScheme(hive_scheme)
 	batchv1.AddToScheme(hive_scheme)
 	configv1.AddToScheme(hive_scheme)
+	coordinationv1.AddToScheme(hive_scheme)
 	corev1.AddToScheme(hive_scheme)
 	crv1alpha1.AddToScheme(hive_scheme)
 	hivecontractsv1alpha1.AddToScheme(hive_scheme)

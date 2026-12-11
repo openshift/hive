@@ -1,4 +1,4 @@
-name: Sync apis/go.mod on MintMaker PRs
+name: Run make update on MintMaker PRs
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 jobs:
-  modfix:
+  update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,18 +22,16 @@ jobs:
           go-version: "1.26"
 
       - name: Sync apis/go.mod with root module
-        run: |
-          make modfix
-          ( cd apis && go mod tidy && go mod vendor )
+        run: make update
 
       - name: Commit and push if changed
         run: |
-          if git diff --quiet apis/; then
-            echo "apis/ is already in sync — nothing to do"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing changed — nothing to do"
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apis/
-          git commit -m "Sync apis/go.mod with root module"
+          git add -A
+          git commit -m "make update"
           git push

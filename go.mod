@@ -51,7 +51,7 @@ require (
 	github.com/vmware/govmomi v0.53.0
 	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/lint v0.0.0-20241112194109-818c5a804067
-	golang.org/x/mod v0.42.0
+	golang.org/x/mod v0.43.0
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/time v0.15.0

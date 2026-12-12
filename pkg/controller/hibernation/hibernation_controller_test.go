@@ -2,6 +2,7 @@ package hibernation
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -12,12 +13,14 @@ import (
 	"go.uber.org/mock/gomock"
 
 	certsv1 "k8s.io/api/certificates/v1"
+	coordinationv1 "k8s.io/api/coordination/v1"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	fakekubeclient "k8s.io/client-go/kubernetes/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	configv1 "github.com/openshift/api/config/v1"
@@ -368,7 +371,7 @@ func TestReconcile(t *testing.T) {
 			},
 			setupRemote: func(builder *remoteclientmock.MockBuilder) {
 				objs := []runtime.Object{}
-				objs = append(objs, readyNodes()...)
+				objs = append(objs, readyNodesWithHeartbeat(metav1.Time{})...)
 				objs = append(objs, readyClusterOperators()...)
 				c := testfake.NewFakeClientBuilder().WithRuntimeObjects(objs...).Build()
 				builder.EXPECT().Build().Times(1).Return(c, nil)
@@ -733,7 +736,7 @@ func TestReconcile(t *testing.T) {
 			expectRequeueAfter: time.Second * 30,
 		},
 		{
-			name: "resuming pending csrs",
+			name: "resuming nodes with stale readiness checks pending csrs",
 			cd: cdBuilder.Options().Build(
 				testcd.WithCondition(hibernatingCondition(corev1.ConditionFalse, hivev1.HibernatingReasonResumingOrRunning, 6*time.Hour)),
 				testcd.WithCondition(readyCondition(corev1.ConditionFalse, "unused", 6*time.Hour))),
@@ -742,7 +745,13 @@ func TestReconcile(t *testing.T) {
 				actuator.EXPECT().MachinesRunning(gomock.Any(), gomock.Any(), gomock.Any()).Times(1).Return(true, nil, nil)
 			},
 			setupRemote: func(builder *remoteclientmock.MockBuilder) {
-				fakeClient := testfake.NewFakeClientBuilder().WithRuntimeObjects(unreadyNode()...).Build()
+				staleHeartbeat := time.Now().Add(-12 * time.Hour)
+				nodes := readyNodesWithHeartbeat(metav1.NewTime(staleHeartbeat))
+				objs := nodes
+				for _, node := range nodes {
+					objs = append(objs, nodeLease(node.(*corev1.Node).Name, staleHeartbeat))
+				}
+				fakeClient := testfake.NewFakeClientBuilder().WithRuntimeObjects(objs...).Build()
 				fakeKubeClient := fakekubeclient.NewSimpleClientset(csrs()...)
 				builder.EXPECT().Build().Times(1).Return(fakeClient, nil)
 				builder.EXPECT().BuildKubeClient().Times(1).Return(fakeKubeClient, nil)
@@ -788,8 +797,10 @@ func TestReconcile(t *testing.T) {
 				actuator.EXPECT().MachinesRunning(gomock.Any(), gomock.Any(), gomock.Any()).Times(1).Return(true, nil, nil)
 			},
 			setupRemote: func(builder *remoteclientmock.MockBuilder) {
-				objs := []runtime.Object{}
-				objs = append(objs, readyNodes()...)
+				objs := readyNodes()
+				node := objs[0].(*corev1.Node)
+				node.Status.Conditions[0].LastHeartbeatTime = metav1.NewTime(time.Now().Add(-4 * time.Hour))
+				objs = append(objs, nodeLease(node.Name, time.Now().Add(-time.Hour)))
 				objs = append(objs, readyClusterOperators()...)
 				c := testfake.NewFakeClientBuilder().WithRuntimeObjects(objs...).Build()
 				builder.EXPECT().Build().Times(1).Return(c, nil)
@@ -1078,6 +1089,85 @@ func TestReconcile(t *testing.T) {
 		})
 	}
 
+}
+
+func TestNodesReadyForRunningCluster(t *testing.T) {
+	cd := &hivev1.ClusterDeployment{
+		Status: hivev1.ClusterDeploymentStatus{
+			Conditions: []hivev1.ClusterDeploymentCondition{
+				hibernatingCondition(corev1.ConditionFalse, hivev1.HibernatingReasonResumingOrRunning, 6*time.Hour),
+				readyCondition(corev1.ConditionTrue, hivev1.ReadyReasonRunning, 5*time.Hour),
+			},
+		},
+	}
+	remoteClient := testfake.NewFakeClientBuilder().WithRuntimeObjects(readyNodesWithHeartbeat(metav1.Time{})...).Build()
+	reconciler := &hibernationReconciler{}
+
+	ready, err := reconciler.nodesReady(cd, true, remoteClient, log.New())
+	require.NoError(t, err)
+	assert.True(t, ready)
+}
+
+func TestNodesReadyForResumingCluster(t *testing.T) {
+	cd := &hivev1.ClusterDeployment{
+		Status: hivev1.ClusterDeploymentStatus{
+			Conditions: []hivev1.ClusterDeploymentCondition{
+				hibernatingCondition(corev1.ConditionFalse, hivev1.HibernatingReasonResumingOrRunning, 6*time.Hour),
+				readyCondition(corev1.ConditionFalse, hivev1.ReadyReasonWaitingForNodes, 5*time.Hour),
+			},
+		},
+	}
+	staleNode := readyNodesWithHeartbeat(metav1.Time{})[0].(*corev1.Node)
+	nodeWithoutReady := staleNode.DeepCopy()
+	nodeWithoutReady.Status.Conditions = []corev1.NodeCondition{
+		{Type: corev1.NodeMemoryPressure, Status: corev1.ConditionTrue},
+	}
+	leaseWithoutRenewTime := &coordinationv1.Lease{
+		ObjectMeta: metav1.ObjectMeta{Name: staleNode.Name, Namespace: corev1.NamespaceNodeLease},
+	}
+	leaseListErr := errors.New("lease list unavailable")
+
+	tests := []struct {
+		name    string
+		objects []runtime.Object
+		wantErr error
+	}{
+		{
+			name:    "fresh lease does not replace missing Ready condition",
+			objects: []runtime.Object{nodeWithoutReady, nodeLease(staleNode.Name, time.Now())},
+		},
+		{
+			name:    "lease without a renewal time does not establish fresh activity",
+			objects: []runtime.Object{staleNode, leaseWithoutRenewTime},
+		},
+		{
+			name:    "lease list failure is returned",
+			objects: []runtime.Object{staleNode},
+			wantErr: leaseListErr,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			builder := testfake.NewFakeClientBuilder()
+			builder.ClientBuilder.WithInterceptorFuncs(interceptor.Funcs{
+				List: func(ctx context.Context, c client.WithWatch, list client.ObjectList, opts ...client.ListOption) error {
+					if _, ok := list.(*coordinationv1.LeaseList); ok && test.wantErr != nil {
+						return test.wantErr
+					}
+					return c.List(ctx, list, opts...)
+				},
+			})
+			remoteClient := builder.WithRuntimeObjects(test.objects...).Build()
+			reconciler := &hibernationReconciler{}
+
+			ready, err := reconciler.nodesReady(cd, true, remoteClient, log.New())
+			require.ErrorIs(t, err, test.wantErr)
+			if test.wantErr != nil {
+				assert.ErrorContains(t, err, "failed to fetch node leases")
+			}
+			assert.False(t, ready)
+		})
+	}
 }
 
 func TestHibernateAfter(t *testing.T) {
@@ -1394,19 +1484,32 @@ func getHibernatingAndRunningConditions(cd *hivev1.ClusterDeployment) (*hivev1.C
 }
 
 func readyNodes() []runtime.Object {
+	return readyNodesWithHeartbeat(metav1.Now())
+}
+
+func readyNodesWithHeartbeat(heartbeat metav1.Time) []runtime.Object {
 	nodes := make([]runtime.Object, 5)
 	for i := 0; i < len(nodes); i++ {
 		node := &corev1.Node{}
 		node.Name = fmt.Sprintf("node-%d", i)
 		node.Status.Conditions = []corev1.NodeCondition{
 			{
-				Type:   corev1.NodeReady,
-				Status: corev1.ConditionTrue,
+				Type:              corev1.NodeReady,
+				Status:            corev1.ConditionTrue,
+				LastHeartbeatTime: heartbeat,
 			},
 		}
 		nodes[i] = node
 	}
 	return nodes
+}
+
+func nodeLease(nodeName string, renewedAt time.Time) *coordinationv1.Lease {
+	renewTime := metav1.NewMicroTime(renewedAt)
+	return &coordinationv1.Lease{
+		ObjectMeta: metav1.ObjectMeta{Name: nodeName, Namespace: corev1.NamespaceNodeLease},
+		Spec:       coordinationv1.LeaseSpec{RenewTime: &renewTime},
+	}
 }
 
 func unreadyNode() []runtime.Object {

@@ -2,7 +2,7 @@ module github.com/openshift/hive/apis
 
 go 1.26.0
 
-toolchain go1.26.10
+toolchain go1.27.5
 
 require (
 	k8s.io/api v0.36.2

@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -20,6 +22,7 @@ import (
 	"sigs.k8s.io/yaml"
 
 	configv1 "github.com/openshift/api/config/v1"
+	operv1 "github.com/openshift/api/operator/v1"
 	"github.com/openshift/installer/pkg/ipnet"
 	"github.com/openshift/installer/pkg/types"
 	"github.com/openshift/installer/pkg/types/baremetal"
@@ -523,6 +526,39 @@ func ValidatePlatform(p *baremetal.Platform, agentBasedInstallation bool, n *typ
 		allErrs = append(allErrs, field.Invalid(fldPath.Child("dnsRecordsType"), c.BareMetal.DNSRecordsType, "external DNS records can only be configured with user-managed loadbalancers"))
 	}
 
+	if p.BGPVIPConfig != nil {
+		allErrs = append(allErrs, validateBGPVIPConfig(p.BGPVIPConfig, fldPath.Child("bgpVIPConfig"))...)
+		// The BGP VIP rendering path configures the cluster network
+		// operator's OVN-Kubernetes configuration.
+		if n != nil && n.NetworkType != string(operv1.NetworkTypeOVNKubernetes) {
+			allErrs = append(allErrs, field.Invalid(fldPath.Child("bgpVIPConfig"), n.NetworkType,
+				"BGP-based VIP management requires the OVNKubernetes network type"))
+		}
+	}
+
+	hostsWithBGPPeers := 0
+	for i, host := range p.Hosts {
+		if host == nil {
+			continue
+		}
+		hostsPath := fldPath.Child("hosts").Index(i).Child("bgpPeers")
+		if len(host.BGPPeers) > 0 && p.BGPVIPConfig == nil {
+			allErrs = append(allErrs, field.Forbidden(hostsPath,
+				"host-level BGP peer overrides require platform.baremetal.bgpVIPConfig"))
+			continue
+		}
+		if len(host.BGPPeers) > 0 {
+			hostsWithBGPPeers++
+		}
+		if len(host.BGPPeers) > 16 {
+			allErrs = append(allErrs, field.TooMany(hostsPath, len(host.BGPPeers), 16))
+		}
+		allErrs = append(allErrs, validateBGPPeers(host.BGPPeers, hostsPath)...)
+	}
+	if hostsWithBGPPeers > 16 {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("hosts"), hostsWithBGPPeers, "at most 16 hosts may specify bgpPeers"))
+	}
+
 	return allErrs
 }
 
@@ -551,6 +587,164 @@ func validateLoadBalancer(lbType configv1.PlatformLoadBalancerType) bool {
 	default:
 		return false
 	}
+}
+
+func validateBGPVIPConfig(bgpConfig *baremetal.BGPVIPConfig, fldPath *field.Path) field.ErrorList {
+	allErrs := field.ErrorList{}
+	if bgpConfig == nil {
+		return allErrs
+	}
+
+	// Validate LocalASN
+	if bgpConfig.LocalASN < 1 || bgpConfig.LocalASN > 4294967295 {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("localASN"), bgpConfig.LocalASN,
+			"must be between 1 and 4294967295"))
+	}
+
+	// Validate Peers
+	if len(bgpConfig.Peers) == 0 {
+		allErrs = append(allErrs, field.Required(fldPath.Child("peers"), "at least one BGP peer is required"))
+	}
+	if len(bgpConfig.Peers) > 16 {
+		allErrs = append(allErrs, field.TooMany(fldPath.Child("peers"), len(bgpConfig.Peers), 16))
+	}
+
+	allErrs = append(allErrs, validateBGPPeers(bgpConfig.Peers, fldPath.Child("peers"))...)
+
+	if len(bgpConfig.Communities) > bgpMaxCommunities {
+		allErrs = append(allErrs, field.TooMany(fldPath.Child("communities"), len(bgpConfig.Communities), bgpMaxCommunities))
+	}
+	seenCommunities := sets.New[string]()
+	for i, community := range bgpConfig.Communities {
+		communityPath := fldPath.Child("communities").Index(i)
+		if err := validateBGPCommunity(community); err != "" {
+			allErrs = append(allErrs, field.Invalid(communityPath, community, err))
+			continue
+		}
+		if seenCommunities.Has(community) {
+			allErrs = append(allErrs, field.Duplicate(communityPath, community))
+		}
+		seenCommunities.Insert(community)
+	}
+
+	return allErrs
+}
+
+// bgpMaxCommunities mirrors the BGPVIPConfig CRD's communities MaxItems.
+const bgpMaxCommunities = 8
+
+// bgpCommunityRe matches standard (AA:NN) and large (AA:BB:CC) BGP community
+// values: colon-separated decimal numbers without leading zeros, as the
+// BGPVIPConfig CRD requires.
+var bgpCommunityRe = regexp.MustCompile(`^(0|[1-9][0-9]*)(:(0|[1-9][0-9]*)){1,2}$`)
+
+// validateBGPCommunity mirrors the BGPVIPConfig CRD's community rules so
+// day-0 input cannot express what the API would reject: standard (RFC 1997)
+// segments are 16-bit, large (RFC 8092) segments are 32-bit. It returns an
+// empty string for a valid community.
+func validateBGPCommunity(community string) string {
+	if !bgpCommunityRe.MatchString(community) {
+		return "must be a standard (AA:NN) or large (AA:BB:CC) BGP community: colon-separated decimal numbers without leading zeros"
+	}
+	segments := strings.Split(community, ":")
+	bits, limit := 16, "65535"
+	if len(segments) == 3 {
+		bits, limit = 32, "4294967295"
+	}
+	for _, segment := range segments {
+		if _, err := strconv.ParseUint(segment, 10, bits); err != nil {
+			if len(segments) == 3 {
+				return fmt.Sprintf("large community (AA:BB:CC) segments must be between 0 and %s", limit)
+			}
+			return fmt.Sprintf("standard community (AA:NN) segments must be between 0 and %s", limit)
+		}
+	}
+	return ""
+}
+
+// validateBGPPeers validates each peer of one list (the default peers, or
+// one host's overrides) and rejects repeated peer addresses within it: the
+// BGPVIPConfig CRD keys both lists by peerAddress, and two password-bearing
+// peers with one address would also share a Secret. The same address in
+// different lists is fine; a host override replaces the defaults.
+func validateBGPPeers(peers []baremetal.BGPPeerConfig, fldPath *field.Path) field.ErrorList {
+	allErrs := field.ErrorList{}
+	seen := sets.New[string]()
+	for i, peer := range peers {
+		peerPath := fldPath.Index(i)
+		allErrs = append(allErrs, validateBGPPeer(peer, peerPath)...)
+		if peer.PeerAddress == "" {
+			continue
+		}
+		if seen.Has(peer.PeerAddress) {
+			allErrs = append(allErrs, field.Duplicate(peerPath.Child("peerAddress"), peer.PeerAddress))
+		}
+		seen.Insert(peer.PeerAddress)
+	}
+	return allErrs
+}
+
+// bgpMaxPasswordBytes mirrors the BGPVIPConfig password contract: the
+// kernel's TCP MD5 key limit (TCP_MD5SIG_MAXKEYLEN).
+const bgpMaxPasswordBytes = 80
+
+func validateBGPPeer(peer baremetal.BGPPeerConfig, fldPath *field.Path) field.ErrorList {
+	allErrs := field.ErrorList{}
+
+	if peer.PeerAddress == "" {
+		allErrs = append(allErrs, field.Required(fldPath.Child("peerAddress"), "peer address is required"))
+	} else if addr, err := netip.ParseAddr(peer.PeerAddress); err != nil || addr.Zone() != "" {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("peerAddress"), peer.PeerAddress, "must be a valid IP address"))
+	} else if addr.String() != peer.PeerAddress {
+		// Mirrors the BGPVIPConfig CRD's canonical-form rule so day-0
+		// input cannot express what the API would reject (two spellings
+		// of one address forming duplicate peers).
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("peerAddress"), peer.PeerAddress, "must be in canonical form (lowercase, no leading zeros, IPv6 zero-compressed)"))
+	}
+
+	if peer.PeerASN < 1 || peer.PeerASN > 4294967295 {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("peerASN"), peer.PeerASN,
+			"must be between 1 and 4294967295"))
+	}
+
+	if peer.FailureDetection != "" && peer.FailureDetection != baremetal.BGPFailureDetectionBFD && peer.FailureDetection != baremetal.BGPFailureDetectionHoldTimer {
+		allErrs = append(allErrs, field.NotSupported(fldPath.Child("failureDetection"), peer.FailureDetection,
+			[]string{string(baremetal.BGPFailureDetectionBFD), string(baremetal.BGPFailureDetectionHoldTimer)}))
+	}
+
+	if peer.PeerReachability != "" && peer.PeerReachability != baremetal.BGPPeerReachabilityDirectlyConnected && peer.PeerReachability != baremetal.BGPPeerReachabilityMultiHop {
+		allErrs = append(allErrs, field.NotSupported(fldPath.Child("peerReachability"), peer.PeerReachability,
+			[]string{string(baremetal.BGPPeerReachabilityDirectlyConnected), string(baremetal.BGPPeerReachabilityMultiHop)}))
+	}
+
+	// TooLong never echoes the value, so the password stays out of errors.
+	if len(peer.Password) > bgpMaxPasswordBytes {
+		allErrs = append(allErrs, field.TooLong(fldPath.Child("password"), "", bgpMaxPasswordBytes))
+	}
+
+	if peer.Port != 0 && (peer.Port < 1 || peer.Port > 65535) {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("port"), peer.Port,
+			"must be between 1 and 65535, or omitted for the default 179"))
+	}
+
+	// Mirrors the BGPVIPConfig CRD's timer rules: omission is the only
+	// "use the FRR default" path (180s/60s), a non-zero hold time is at
+	// least 3 seconds (RFC 4271), and the hold time is at least 3 times
+	// the keepalive interval when both are set.
+	if peer.HoldTimeSeconds != 0 && (peer.HoldTimeSeconds < 3 || peer.HoldTimeSeconds > 65535) {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("holdTimeSeconds"), peer.HoldTimeSeconds,
+			"must be between 3 and 65535"))
+	}
+	if peer.KeepaliveTimeSeconds != 0 && (peer.KeepaliveTimeSeconds < 1 || peer.KeepaliveTimeSeconds > 65535) {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("keepaliveTimeSeconds"), peer.KeepaliveTimeSeconds,
+			"must be between 1 and 65535"))
+	}
+	if peer.HoldTimeSeconds != 0 && peer.KeepaliveTimeSeconds != 0 && peer.HoldTimeSeconds < 3*peer.KeepaliveTimeSeconds {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("holdTimeSeconds"), peer.HoldTimeSeconds,
+			"must be at least 3 times keepaliveTimeSeconds"))
+	}
+
+	return allErrs
 }
 
 // ValidateProvisioning checks that provisioning network requirements specified is valid.

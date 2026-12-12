@@ -167,21 +167,21 @@ objects:
                         properties:
                           apiGroup:
                             description: |-
-                              APIGroup holds the API group of the referenced subject.
+                              apiGroup holds the API group of the referenced subject.
                               Defaults to "" for ServiceAccount subjects.
                               Defaults to "rbac.authorization.k8s.io" for User and Group subjects.
                             type: string
                           kind:
                             description: |-
-                              Kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
+                              kind of object being referenced. Values defined by this API group are "User", "Group", and "ServiceAccount".
                               If the Authorizer does not recognized the kind value, the Authorizer should report an error.
                             type: string
                           name:
-                            description: Name of the object being referenced.
+                            description: name of the object being referenced.
                             type: string
                           namespace:
                             description: |-
-                              Namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
+                              namespace of the referenced object.  If the object kind is non-namespace, such as "User" or "Group", and this value is not empty
                               the Authorizer should report an error.
                             type: string
                         required:
@@ -1857,6 +1857,14 @@ objects:
                                 clusterOSImage:
                                   description: ClusterOSImage overrides the url provided in rhcos.json to download the RHCOS OVA
                                   type: string
+                                credentialType:
+                                  description: |-
+                                    CredentialType determines whether credentials are global or component-scoped.
+                                    When omitted, global credentials are used for backward compatibility.
+                                  enum:
+                                    - global
+                                    - component-scoped
+                                  type: string
                                 datacenter:
                                   description: |-
                                     Datacenter is the name of the datacenter to use in the vCenter.
@@ -2205,9 +2213,7 @@ objects:
                                   maxItems: 2
                                   type: array
                                 loadBalancer:
-                                  description: |-
-                                    LoadBalancer defines how the load balancer used by the cluster is configured.
-                                    LoadBalancer is available in TechPreview.
+                                  description: LoadBalancer defines how the load balancer used by the cluster is configured.
                                   properties:
                                     type:
                                       default: OpenShiftManagedDefault
@@ -2329,14 +2335,88 @@ objects:
                                       VCenter stores the vCenter connection fields
                                       https://github.com/kubernetes/cloud-provider-vsphere/blob/master/pkg/common/config/types_yaml.go
                                     properties:
+                                      componentCredentials:
+                                        description: |-
+                                          ComponentCredentials contains credentials for each vSphere component when
+                                          the platform uses component-scoped credentials.
+                                        properties:
+                                          cloudControllerManager:
+                                            description: |-
+                                              CloudControllerManager is used by the vSphere Cloud Controller Manager to
+                                              manage cloud-provider integration, including node and load-balancer state.
+                                            properties:
+                                              password:
+                                                description: Password is the password used to authenticate to vCenter.
+                                                type: string
+                                              user:
+                                                description: User is the username used to authenticate to vCenter.
+                                                type: string
+                                            required:
+                                              - password
+                                              - user
+                                            type: object
+                                          machineManagement:
+                                            description: |-
+                                              MachineManagement is used by the Machine API, Cluster API, and installer-side
+                                              operations to provision, configure, and remove virtual machines in vCenter.
+                                            properties:
+                                              password:
+                                                description: Password is the password used to authenticate to vCenter.
+                                                type: string
+                                              user:
+                                                description: User is the username used to authenticate to vCenter.
+                                                type: string
+                                            required:
+                                              - password
+                                              - user
+                                            type: object
+                                          storage:
+                                            description: |-
+                                              Storage is used by the vSphere CSI driver to provision and manage storage
+                                              volumes and related vSphere storage resources.
+                                            properties:
+                                              password:
+                                                description: Password is the password used to authenticate to vCenter.
+                                                type: string
+                                              user:
+                                                description: User is the username used to authenticate to vCenter.
+                                                type: string
+                                            required:
+                                              - password
+                                              - user
+                                            type: object
+                                          vsphereProblemDetector:
+                                            description: |-
+                                              VSphereProblemDetector is used by the vSphere Problem Detector to inspect
+                                              the vSphere environment and report configuration and permission problems.
+                                            properties:
+                                              password:
+                                                description: Password is the password used to authenticate to vCenter.
+                                                type: string
+                                              user:
+                                                description: User is the username used to authenticate to vCenter.
+                                                type: string
+                                            required:
+                                              - password
+                                              - user
+                                            type: object
+                                        required:
+                                          - cloudControllerManager
+                                          - machineManagement
+                                          - storage
+                                          - vsphereProblemDetector
+                                        type: object
                                       datacenters:
-                                        description: Datacenter in which VMs are located.
+                                        description: Datacenters in which VMs are located.
                                         items:
                                           type: string
                                         minItems: 1
                                         type: array
                                       password:
-                                        description: Password is the password for the user to use to connect to the vCenter.
+                                        description: |-
+                                          Password is the password for the user to use to connect to the vCenter.
+                                          It must be set for global credentials and must be omitted when
+                                          credentialType is component-scoped.
                                         type: string
                                       port:
                                         default: 443
@@ -2353,13 +2433,14 @@ objects:
                                         maxLength: 255
                                         type: string
                                       user:
-                                        description: Username is the username that will be used to connect to vCenter
+                                        description: |-
+                                          Username is the username that will be used to connect to vCenter.
+                                          It must be set for global credentials and must be omitted when
+                                          credentialType is component-scoped.
                                         type: string
                                     required:
                                       - datacenters
-                                      - password
                                       - server
-                                      - user
                                     type: object
                                   maxItems: 3
                                   minItems: 1
@@ -2482,7 +2563,9 @@ objects:
                                     description: Selects a key of a ConfigMap.
                                     properties:
                                       key:
-                                        description: The key to select.
+                                        description: |-
+                                          The key to select from the ConfigMap's Data field.
+                                          Keys in the BinaryData field are not currently propagated to container env vars.
                                         type: string
                                       name:
                                         default: ""
@@ -4252,7 +4335,9 @@ objects:
                                 description: Selects a key of a ConfigMap.
                                 properties:
                                   key:
-                                    description: The key to select.
+                                    description: |-
+                                      The key to select from the ConfigMap's Data field.
+                                      Keys in the BinaryData field are not currently propagated to container env vars.
                                     type: string
                                   name:
                                     default: ""
@@ -5016,6 +5101,14 @@ objects:
                                 clusterOSImage:
                                   description: ClusterOSImage overrides the url provided in rhcos.json to download the RHCOS OVA
                                   type: string
+                                credentialType:
+                                  description: |-
+                                    CredentialType determines whether credentials are global or component-scoped.
+                                    When omitted, global credentials are used for backward compatibility.
+                                  enum:
+                                    - global
+                                    - component-scoped
+                                  type: string
                                 datacenter:
                                   description: |-
                                     Datacenter is the name of the datacenter to use in the vCenter.
@@ -5364,9 +5457,7 @@ objects:
                                   maxItems: 2
                                   type: array
                                 loadBalancer:
-                                  description: |-
-                                    LoadBalancer defines how the load balancer used by the cluster is configured.
-                                    LoadBalancer is available in TechPreview.
+                                  description: LoadBalancer defines how the load balancer used by the cluster is configured.
                                   properties:
                                     type:
                                       default: OpenShiftManagedDefault
@@ -5488,14 +5579,88 @@ objects:
                                       VCenter stores the vCenter connection fields
                                       https://github.com/kubernetes/cloud-provider-vsphere/blob/master/pkg/common/config/types_yaml.go
                                     properties:
+                                      componentCredentials:
+                                        description: |-
+                                          ComponentCredentials contains credentials for each vSphere component when
+                                          the platform uses component-scoped credentials.
+                                        properties:
+                                          cloudControllerManager:
+                                            description: |-
+                                              CloudControllerManager is used by the vSphere Cloud Controller Manager to
+                                              manage cloud-provider integration, including node and load-balancer state.
+                                            properties:
+                                              password:
+                                                description: Password is the password used to authenticate to vCenter.
+                                                type: string
+                                              user:
+                                                description: User is the username used to authenticate to vCenter.
+                                                type: string
+                                            required:
+                                              - password
+                                              - user
+                                            type: object
+                                          machineManagement:
+                                            description: |-
+                                              MachineManagement is used by the Machine API, Cluster API, and installer-side
+                                              operations to provision, configure, and remove virtual machines in vCenter.
+                                            properties:
+                                              password:
+                                                description: Password is the password used to authenticate to vCenter.
+                                                type: string
+                                              user:
+                                                description: User is the username used to authenticate to vCenter.
+                                                type: string
+                                            required:
+                                              - password
+                                              - user
+                                            type: object
+                                          storage:
+                                            description: |-
+                                              Storage is used by the vSphere CSI driver to provision and manage storage
+                                              volumes and related vSphere storage resources.
+                                            properties:
+                                              password:
+                                                description: Password is the password used to authenticate to vCenter.
+                                                type: string
+                                              user:
+                                                description: User is the username used to authenticate to vCenter.
+                                                type: string
+                                            required:
+                                              - password
+                                              - user
+                                            type: object
+                                          vsphereProblemDetector:
+                                            description: |-
+                                              VSphereProblemDetector is used by the vSphere Problem Detector to inspect
+                                              the vSphere environment and report configuration and permission problems.
+                                            properties:
+                                              password:
+                                                description: Password is the password used to authenticate to vCenter.
+                                                type: string
+                                              user:
+                                                description: User is the username used to authenticate to vCenter.
+                                                type: string
+                                            required:
+                                              - password
+                                              - user
+                                            type: object
+                                        required:
+                                          - cloudControllerManager
+                                          - machineManagement
+                                          - storage
+                                          - vsphereProblemDetector
+                                        type: object
                                       datacenters:
-                                        description: Datacenter in which VMs are located.
+                                        description: Datacenters in which VMs are located.
                                         items:
                                           type: string
                                         minItems: 1
                                         type: array
                                       password:
-                                        description: Password is the password for the user to use to connect to the vCenter.
+                                        description: |-
+                                          Password is the password for the user to use to connect to the vCenter.
+                                          It must be set for global credentials and must be omitted when
+                                          credentialType is component-scoped.
                                         type: string
                                       port:
                                         default: 443
@@ -5512,13 +5677,14 @@ objects:
                                         maxLength: 255
                                         type: string
                                       user:
-                                        description: Username is the username that will be used to connect to vCenter
+                                        description: |-
+                                          Username is the username that will be used to connect to vCenter.
+                                          It must be set for global credentials and must be omitted when
+                                          credentialType is component-scoped.
                                         type: string
                                     required:
                                       - datacenters
-                                      - password
                                       - server
-                                      - user
                                     type: object
                                   maxItems: 3
                                   minItems: 1

@@ -10,7 +10,7 @@ require (
 	github.com/Azure/go-autorest/autorest/azure/auth v0.5.13
 	github.com/Azure/go-autorest/autorest/to v0.4.1
 	github.com/IBM/go-sdk-core/v5 v5.25.4
-	github.com/IBM/networking-go-sdk v0.56.2
+	github.com/IBM/networking-go-sdk v0.56.3
 	github.com/IBM/platform-services-go-sdk v0.103.6
 	github.com/IBM/vpc-go-sdk v0.76.2
 	github.com/blang/semver/v4 v4.0.0

@@ -16,6 +16,7 @@ package rules
 
 import (
 	"go/ast"
+	"go/constant"
 	"regexp"
 
 	"github.com/securego/gosec/v2"
@@ -23,20 +24,27 @@ import (
 )
 
 type badTempFile struct {
-	issue.MetaData
-	calls       gosec.CallList
+	callListRule
 	args        *regexp.Regexp
 	argCalls    gosec.CallList
 	nestedCalls gosec.CallList
 }
 
-func (t *badTempFile) ID() string {
-	return t.MetaData.ID
+// tempPathValue resolves string compile-time constants, including named
+// constants and concatenations of constants.
+func tempPathValue(n ast.Node, c *gosec.Context) (string, bool) {
+	if expr, ok := n.(ast.Expr); ok {
+		if tv, ok := c.Info.Types[expr]; ok && tv.Value != nil && tv.Value.Kind() == constant.String {
+			return constant.StringVal(tv.Value), true
+		}
+	}
+	s, err := gosec.GetString(n)
+	return s, err == nil
 }
 
 func (t *badTempFile) findTempDirArgs(n ast.Node, c *gosec.Context, suspect ast.Node) *issue.Issue {
-	if s, e := gosec.GetString(suspect); e == nil {
-		if t.args.MatchString(s) {
+	if s, ok := tempPathValue(suspect, c); ok {
+		if gosec.RegexMatchWithCache(t.args, s) {
 			return c.NewIssue(n, t.ID(), t.What, t.Severity, t.Confidence)
 		}
 		return nil
@@ -65,24 +73,16 @@ func (t *badTempFile) Match(n ast.Node, c *gosec.Context) (gi *issue.Issue, err 
 
 // NewBadTempFile detects direct writes to predictable path in temporary directory
 func NewBadTempFile(id string, _ gosec.Config) (gosec.Rule, []ast.Node) {
-	calls := gosec.NewCallList()
-	calls.Add("io/ioutil", "WriteFile")
-	calls.AddAll("os", "Create", "WriteFile")
-	argCalls := gosec.NewCallList()
-	argCalls.Add("os", "TempDir")
-	nestedCalls := gosec.NewCallList()
-	nestedCalls.Add("path", "Join")
-	nestedCalls.Add("path/filepath", "Join")
-	return &badTempFile{
-		calls:       calls,
-		args:        regexp.MustCompile(`^(/(usr|var))?/tmp(/.*)?$`),
-		argCalls:    argCalls,
-		nestedCalls: nestedCalls,
-		MetaData: issue.MetaData{
-			ID:         id,
-			Severity:   issue.Medium,
-			Confidence: issue.High,
-			What:       "File creation in shared tmp directory without using ioutil.Tempfile",
-		},
-	}, []ast.Node{(*ast.CallExpr)(nil)}
+	rule := &badTempFile{
+		callListRule: newCallListRule(id, "File creation in shared tmp directory without using ioutil.Tempfile", issue.Medium, issue.High),
+		args:         regexp.MustCompile(`^(/(usr|var))?/tmp(/.*)?$`),
+		argCalls:     gosec.NewCallList(),
+		nestedCalls:  gosec.NewCallList(),
+	}
+	rule.Add("io/ioutil", "WriteFile")
+	rule.AddAll("os", "Create", "WriteFile")
+	rule.argCalls.Add("os", "TempDir")
+	rule.nestedCalls.AddAll("path", "Join")
+	rule.nestedCalls.Add("path/filepath", "Join")
+	return rule, []ast.Node{(*ast.CallExpr)(nil)}
 }

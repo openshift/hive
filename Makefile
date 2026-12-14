@@ -351,7 +351,7 @@ modfix:
 install-tools: update-modules
 	go install $(GO_MOD_FLAGS) go.uber.org/mock/mockgen
 	go install $(GO_MOD_FLAGS) golang.org/x/lint/golint
-	go install $(GO_MOD_FLAGS) github.com/golangci/golangci-lint/cmd/golangci-lint
+	go install $(GO_MOD_FLAGS) github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 	go install $(GO_MOD_FLAGS) sigs.k8s.io/controller-runtime/tools/setup-envtest
 	go install $(GO_MOD_FLAGS) golang.org/x/perf/cmd/benchstat
 

@@ -1,32 +1,47 @@
+version: "2"
+
 run:
-  deadline: 30m
-  skip-files:
-    - pkg/hive/apis/hive/hiveconfig_types.go
-    - pkg/hive/apis/hive/hiveconversion/conversion.go
+  timeout: 30m
 
 linters:
-  disable-all: true
+  default: none
   enable:
-  - gofmt
-#  - goimports
-  - golint
-#  - gosimple
   - ineffassign
   - misspell
   - unused
-  - deadcode
   - govet
 #  - gocyclo
-  - varcheck
-  - structcheck
-#  - maligned
 #  - errcheck
-#  - interfacer
 #  - unconvert
 #  - goconst
 #  - gosec
-#  - megacheck
+  exclusions:
+    generated: lax
+    presets:
+    - comments
+    - common-false-positives
+    - legacy
+    - std-error-handling
+    paths:
+    - pkg/hive/apis/hive/hiveconfig_types.go
+    - pkg/hive/apis/hive/hiveconversion/conversion.go
+    - third_party$
+    - builtin$
+    - examples$
 
-linters-settings:
-  goimports:
-    local-prefixes: github.com/openshift/hive
+formatters:
+  enable:
+  - gofmt
+#  - goimports
+  settings:
+    goimports:
+      local-prefixes:
+      - github.com/openshift/hive
+  exclusions:
+    generated: lax
+    paths:
+    - pkg/hive/apis/hive/hiveconfig_types.go
+    - pkg/hive/apis/hive/hiveconversion/conversion.go
+    - third_party$
+    - builtin$
+    - examples$

@@ -511,18 +511,9 @@ replace (
 	k8s.io/cloud-provider-vsphere => github.com/openshift/cloud-provider-vsphere v1.19.1-0.20261022123231-103974bfb3aa
 )
 
-// Pinned for machine-api-operator compatibility
-replace github.com/vmware/govmomi => github.com/vmware/govmomi v0.52.0
-
-// CVE-2025-30204: Some transitive deps are still using older v4. Safe to remove once go.sum shows only 4.5.2 or higher.
-replace github.com/golang-jwt/jwt/v4 => github.com/golang-jwt/jwt/v4 v4.5.2
-
 // CVE-2026-73500: Transitive deps
 // NB: I *think* the CVE is for etcd-the-product, not etcd-the-lib. But this (and the `require`s) ought to stop us getting flagged.
 replace (
 	go.etcd.io/etcd/pkg/v3 => go.etcd.io/etcd/pkg/v3 v3.7.4
 	go.etcd.io/etcd/server/v3 => go.etcd.io/etcd/server/v3 v3.7.4
 )
-
-// CVE-2026-88031 (Not used; only showed up in go.sum.)
-exclude go.mongodb.org/mongo-driver v1.4.3

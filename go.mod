@@ -51,7 +51,7 @@ require (
 	github.com/vmware/govmomi v0.53.0
 	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/lint v0.0.0-20241112194109-818c5a804067
-	golang.org/x/mod v0.43.0
+	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/time v0.16.0
@@ -422,7 +422,7 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
-	golang.org/x/tools v0.52.1-0.20261106145633-d407941a339a // indirect
+	golang.org/x/tools v0.53.0 // indirect
 	gomodules.xyz/jsonpatch/v2 v2.5.0 // indirect
 	google.golang.org/genproto v0.0.0-20260319201613-d00831a3d3e7 // indirect
 	google.golang.org/grpc v1.83.2 // indirect

@@ -150,7 +150,6 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sts v1.41.7
 	github.com/aws/smithy-go v1.29.0
 	github.com/gophercloud/utils/v2 v2.0.0-20261130144151-10bef8345b5d
-	gopkg.in/evanphx/json-patch.v5 v5.9.11
 )
 
 require (
@@ -159,6 +158,7 @@ require (
 	go.uber.org/mock v0.6.0
 	golang.org/x/crypto/openpgp v0.1.0-deprecated
 	golang.org/x/perf v0.0.0-20261117185222-4febdb082b2c
+	gopkg.in/evanphx/json-patch.v4 v4.13.0
 )
 
 require (

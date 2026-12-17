@@ -25,6 +25,7 @@ import (
 	"github.com/openshift/installer/pkg/types"
 	awstypes "github.com/openshift/installer/pkg/types/aws"
 	"github.com/openshift/installer/pkg/types/dns"
+	"github.com/openshift/installer/pkg/types/network"
 )
 
 type resourceRequirements struct {
@@ -342,6 +343,11 @@ func validateSubnets(ctx context.Context, meta *Metadata, fldPath *field.Path, c
 	}
 
 	allErrs = append(allErrs, validateSharedSubnets(ctx, meta, fldPath)...)
+	allErrs = append(allErrs, validateSubnetAttributes(fldPath, subnetDataGroups.Private, config)...)
+	allErrs = append(allErrs, validateSubnetAttributes(fldPath, subnetDataGroups.Edge, config)...)
+	if publicOnlySubnet {
+		allErrs = append(allErrs, validateSubnetAttributes(fldPath, subnetDataGroups.Public, config)...)
+	}
 	allErrs = append(allErrs, validateSubnetCIDRs(fldPath, subnetDataGroups.Private, config)...)
 	allErrs = append(allErrs, validateSubnetCIDRs(fldPath, subnetDataGroups.Public, config)...)
 
@@ -456,11 +462,14 @@ func validateMachinePool(ctx context.Context, meta *Metadata, fldPath *field.Pat
 		}
 	}
 	if pool.InstanceType != "" {
-		instanceTypes, err := meta.InstanceTypes(ctx)
-		if err != nil {
-			return append(allErrs, field.InternalError(fldPath, err))
-		}
-		if typeMeta, ok := instanceTypes[pool.InstanceType]; ok {
+		typeMeta, err := meta.InstanceType(ctx, pool.InstanceType)
+		switch {
+		case IsInvalidInstanceType(err):
+			errMsg := fmt.Sprintf("instance type %s not found", pool.InstanceType)
+			allErrs = append(allErrs, field.Invalid(fldPath.Child("type"), pool.InstanceType, errMsg))
+		case err != nil:
+			allErrs = append(allErrs, field.InternalError(fldPath, err))
+		default:
 			if typeMeta.DefaultVCpus < req.minimumVCpus {
 				errMsg := fmt.Sprintf("instance type does not meet minimum resource requirements of %d vCPUs", req.minimumVCpus)
 				allErrs = append(allErrs, field.Invalid(fldPath.Child("type"), pool.InstanceType, errMsg))
@@ -489,14 +498,11 @@ func validateMachinePool(ctx context.Context, meta *Metadata, fldPath *field.Pat
 					allErrs = append(allErrs, field.Invalid(fldPath.Child("type"), pool.InstanceType, errMsg))
 				}
 			}
-		} else {
-			errMsg := fmt.Sprintf("instance type %s not found", pool.InstanceType)
-			allErrs = append(allErrs, field.Invalid(fldPath.Child("type"), pool.InstanceType, errMsg))
 		}
 	}
 
 	if pool.CPUOptions != nil {
-		allErrs = append(allErrs, validateCPUOptions(ctx, meta, fldPath, pool)...)
+		allErrs = append(allErrs, validateCPUOptions(ctx, meta, fldPath, pool, poolName)...)
 	}
 
 	if len(pool.AdditionalSecurityGroupIDs) > 0 {
@@ -928,6 +934,26 @@ func validateSharedSubnets(ctx context.Context, meta *Metadata, fldPath *field.P
 	return allErrs
 }
 
+// validateSubnetAttributes ensures subnets have the required attributes for the install.
+func validateSubnetAttributes(fldPath *field.Path, subnetDataGroup map[string]subnetData, ic *types.InstallConfig) field.ErrorList {
+	allErrs := field.ErrorList{}
+
+	// For DualStackIPv4Primary, AWS assigns IPv6 as a secondary address and only does so
+	// automatically when AssignIpv6AddressOnCreation is enabled on the subnet.
+	// Without it, nodes will not receive an IPv6 address and OVN-Kubernetes will fail to initialize.
+	if ic.AWS.IPFamily == network.DualStackIPv4Primary {
+		for id, subnetData := range subnetDataGroup {
+			fp := fldPath.Index(subnetData.Idx)
+
+			if !subnetData.AssignIpv6AddressOnCreation {
+				allErrs = append(allErrs, field.Invalid(fp, id, fmt.Sprintf("subnet must have AssignIpv6AddressOnCreation enabled for ipFamily %s; enable it with: aws ec2 modify-subnet-attribute --subnet-id %s --assign-ipv6-address-on-creation", ic.AWS.IPFamily, id)))
+			}
+		}
+	}
+
+	return allErrs
+}
+
 // validateLBSubnetAZMatchClusterNodeAZ ensures AZs of LB subnets match AZs of ClusterNode subnets.
 // AWS load balancers will NOT register a node located in an AZ that is not enabled for the load balancer.
 func validateLBSubnetAZMatchClusterNodeAZ(fldPath *field.Path, subnetDataGroups subnetDataGroups, lbType awstypes.SubnetRoleType, lbSubnets []subnetData, clusterNodeSubnets []subnetData) field.ErrorList {
@@ -1143,7 +1169,7 @@ func validateInstanceProfile(ctx context.Context, meta *Metadata, fldPath *field
 	return nil
 }
 
-func validateCPUOptions(ctx context.Context, meta *Metadata, fldPath *field.Path, pool *awstypes.MachinePool) field.ErrorList {
+func validateCPUOptions(ctx context.Context, meta *Metadata, fldPath *field.Path, pool *awstypes.MachinePool, poolName string) field.ErrorList {
 	allErrs := field.ErrorList{}
 	cpuOpts := pool.CPUOptions
 
@@ -1155,35 +1181,38 @@ func validateCPUOptions(ctx context.Context, meta *Metadata, fldPath *field.Path
 	// See sev-snp support requirements: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/sev-snp.html#snp-requirements
 	if cpuOpts.ConfidentialCompute != nil && *cpuOpts.ConfidentialCompute == awstypes.ConfidentialComputePolicySEVSNP {
 		// Validate AMI boot mode for SEV-SNP
-		allErrs = append(allErrs, validateAMIBootMode(ctx, meta, fldPath, pool)...)
+		allErrs = append(allErrs, validateAMIBootMode(ctx, meta, fldPath, pool, poolName)...)
 
 		// Validate instance type for SEV-SNP
-		allErrs = append(allErrs, validateInstanceTypeForSEVSNP(ctx, meta, fldPath, pool)...)
+		allErrs = append(allErrs, validateInstanceTypeForSEVSNP(ctx, meta, fldPath, pool, poolName)...)
+	}
+
+	// See NestedVirtualization requirements: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/amazon-ec2-nested-virtualization.html#nested-virtualization-considerations
+	if cpuOpts.NestedVirtualization != nil && *cpuOpts.NestedVirtualization == awstypes.NestedVirtualizationEnabled {
+		// Validate instance type for NestedVirtualization
+		allErrs = append(allErrs, validateInstanceTypeForNestedVirtualization(ctx, meta, fldPath, pool, poolName)...)
 	}
 
 	return allErrs
 }
 
-func validateInstanceTypeForSEVSNP(ctx context.Context, meta *Metadata, fldPath *field.Path, pool *awstypes.MachinePool) field.ErrorList {
+func validateInstanceTypeForSEVSNP(ctx context.Context, meta *Metadata, fldPath *field.Path, pool *awstypes.MachinePool, poolName string) field.ErrorList {
 	allErrs := field.ErrorList{}
 
 	// Warn if using default instance type
 	if pool.InstanceType == "" {
-		logrus.Warnf("AMD SEV-SNP confidential computing is enabled for %s but no instance type is specified. The default instance type may not support amd-sev-snp", fldPath)
+		logrus.Warnf("AMD SEV-SNP confidential computing is enabled for pool [%s] but no instance type is specified. The default instance type may not support amd-sev-snp", poolName)
 		return allErrs
 	}
 
-	// Fetch instance types metadata
-	instanceTypes, err := meta.InstanceTypes(ctx)
+	// Fetch instance type metadata
+	typeMeta, err := meta.InstanceType(ctx, pool.InstanceType)
 	if err != nil {
+		// The instance type is not found; already caught in validateMachinePool.
+		if IsInvalidInstanceType(err) {
+			return allErrs
+		}
 		return append(allErrs, field.InternalError(fldPath, err))
-	}
-
-	// Validate the specified instance type supports SEV-SNP
-	// If the instance type is not found, it's already caught in validateMachinePool
-	typeMeta, ok := instanceTypes[pool.InstanceType]
-	if !ok {
-		return allErrs
 	}
 
 	if !slices.Contains(typeMeta.Features, string(ec2types.SupportedAdditionalProcessorFeatureAmdSevSnp)) {
@@ -1193,13 +1222,13 @@ func validateInstanceTypeForSEVSNP(ctx context.Context, meta *Metadata, fldPath 
 	return allErrs
 }
 
-func validateAMIBootMode(ctx context.Context, meta *Metadata, fldPath *field.Path, pool *awstypes.MachinePool) field.ErrorList {
+func validateAMIBootMode(ctx context.Context, meta *Metadata, fldPath *field.Path, pool *awstypes.MachinePool, poolName string) field.ErrorList {
 	allErrs := field.ErrorList{}
 
 	amiID := pool.AMIID
 	if amiID == "" {
 		// Warn when using default AMI with SEV-SNP
-		logrus.Warnf("AMD SEV-SNP confidential computing is enabled for %s but no custom AMI is specified. The default RHCOS AMI may not have UEFI boot mode enabled", fldPath)
+		logrus.Warnf("AMD SEV-SNP confidential computing is enabled for pool [%s] but no custom AMI is specified. The default RHCOS AMI may not have UEFI boot mode enabled", poolName)
 		return allErrs
 	}
 
@@ -1212,6 +1241,32 @@ func validateAMIBootMode(ctx context.Context, meta *Metadata, fldPath *field.Pat
 	// Check if boot mode supports UEFI
 	if imageInfo.BootMode != string(ec2types.BootModeValuesUefi) && imageInfo.BootMode != string(ec2types.BootModeValuesUefiPreferred) {
 		allErrs = append(allErrs, field.Invalid(fldPath.Child("amiID"), amiID, fmt.Sprintf("AMI boot mode must be 'uefi' or 'uefi-preferred' when using AMD SEV-SNP confidential computing, got '%s'", imageInfo.BootMode)))
+	}
+
+	return allErrs
+}
+
+func validateInstanceTypeForNestedVirtualization(ctx context.Context, meta *Metadata, fldPath *field.Path, pool *awstypes.MachinePool, poolName string) field.ErrorList {
+	allErrs := field.ErrorList{}
+
+	// Warn if using default instance type
+	if pool.InstanceType == "" {
+		logrus.Warnf("Nested Virtualization is enabled for pool [%s] but no instance type is specified. The default instance type may not support Nested Virtualization", poolName)
+		return allErrs
+	}
+
+	// Fetch instance type metadata
+	typeMeta, err := meta.InstanceType(ctx, pool.InstanceType)
+	if err != nil {
+		// The instance type is not found; already caught in validateMachinePool.
+		if IsInvalidInstanceType(err) {
+			return allErrs
+		}
+		return append(allErrs, field.InternalError(fldPath, err))
+	}
+
+	if !slices.Contains(typeMeta.Features, string(ec2types.SupportedAdditionalProcessorFeatureNestedVirtualization)) {
+		allErrs = append(allErrs, field.Invalid(fldPath.Child("type"), pool.InstanceType, "specified instance type in the specified region doesn't support Nested Virtualization"))
 	}
 
 	return allErrs

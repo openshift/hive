@@ -246,11 +246,22 @@ func provider(platform *azure.Platform, mpool *azure.MachinePool, osImage string
 			}
 
 			if disk.ManagedDisk.DiskEncryptionSet != nil {
-				dataDisk.ManagedDisk.DiskEncryptionSet = (*machineapi.DiskEncryptionSetParameters)(disk.ManagedDisk.SecurityProfile.DiskEncryptionSet)
+				encryptionSetID := disk.ManagedDisk.DiskEncryptionSet.ID
+				if encryptionSetID == "" {
+					return nil, fmt.Errorf("data disk %s has invalid disk encryption set: empty ID", disk.NameSuffix)
+				}
+				dataDisk.ManagedDisk.DiskEncryptionSet = &machineapi.DiskEncryptionSetParameters{
+					ID: encryptionSetID,
+				}
 			}
 		}
 
 		dataDisks = append(dataDisks, dataDisk)
+	}
+
+	capacityReservationGroupID := ""
+	if mpool.CapacityReservationGroup != nil {
+		capacityReservationGroupID = mpool.CapacityReservationGroup.ToID()
 	}
 
 	spec := &machineapi.AzureMachineProviderSpec{
@@ -272,18 +283,19 @@ func provider(platform *azure.Platform, mpool *azure.MachinePool, osImage string
 				SecurityProfile:    diskSecurityProfile,
 			},
 		},
-		SecurityProfile:       securityProfile,
-		UltraSSDCapability:    ultraSSDCapability,
-		Zone:                  az,
-		Subnet:                subnet,
-		ManagedIdentity:       managedIdentity,
-		Vnet:                  virtualNetwork,
-		ResourceGroup:         rg,
-		NetworkResourceGroup:  networkResourceGroup,
-		PublicLoadBalancer:    publicLB,
-		AcceleratedNetworking: getVMNetworkingType(mpool.VMNetworkingType),
-		Tags:                  platform.UserTags,
-		DataDisks:             dataDisks,
+		SecurityProfile:            securityProfile,
+		UltraSSDCapability:         ultraSSDCapability,
+		Zone:                       az,
+		Subnet:                     subnet,
+		ManagedIdentity:            managedIdentity,
+		Vnet:                       virtualNetwork,
+		ResourceGroup:              rg,
+		NetworkResourceGroup:       networkResourceGroup,
+		PublicLoadBalancer:         publicLB,
+		AcceleratedNetworking:      getVMNetworkingType(mpool.VMNetworkingType),
+		Tags:                       platform.UserTags,
+		DataDisks:                  dataDisks,
+		CapacityReservationGroupID: capacityReservationGroupID,
 	}
 	var bootDiagnostics *machineapi.AzureDiagnostics
 	if platform.DefaultMachinePlatform != nil {

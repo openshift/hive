@@ -2551,7 +2551,7 @@ func TestReconcileRBAC(t *testing.T) {
 					Namespace: "test-cluster-1",
 					Name:      "hive-cluster-pool-admin-binding",
 				},
-				Subjects: []rbacv1.Subject{{Kind: "User", Name: "test-admin"}, {Kind: "Group", Name: "test-admin-group-1"}},
+				Subjects: []rbacv1.Subject{{Kind: "Group", Name: "test-admin-group-1"}, {Kind: "User", Name: "test-admin"}},
 				RoleRef:  rbacv1.RoleRef{Kind: "ClusterRole", Name: "hive-cluster-pool-admin"},
 			},
 			{
@@ -2610,7 +2610,7 @@ func TestReconcileRBAC(t *testing.T) {
 					Namespace: "test-cluster-1",
 					Name:      "hive-cluster-pool-admin-binding",
 				},
-				Subjects: []rbacv1.Subject{{Kind: "User", Name: "test-admin"}, {Kind: "Group", Name: "test-admin-group-1"}},
+				Subjects: []rbacv1.Subject{{Kind: "Group", Name: "test-admin-group-1"}, {Kind: "User", Name: "test-admin"}},
 				RoleRef:  rbacv1.RoleRef{Kind: "ClusterRole", Name: "hive-cluster-pool-admin"},
 			},
 			{
@@ -2618,7 +2618,7 @@ func TestReconcileRBAC(t *testing.T) {
 					Namespace: "test-cluster-2",
 					Name:      "hive-cluster-pool-admin-binding",
 				},
-				Subjects: []rbacv1.Subject{{Kind: "User", Name: "test-admin"}, {Kind: "Group", Name: "test-admin-group-1"}},
+				Subjects: []rbacv1.Subject{{Kind: "Group", Name: "test-admin-group-1"}, {Kind: "User", Name: "test-admin"}},
 				RoleRef:  rbacv1.RoleRef{Kind: "ClusterRole", Name: "hive-cluster-pool-admin"},
 			},
 			{
@@ -2875,7 +2875,7 @@ func TestReconcileRBAC(t *testing.T) {
 					Namespace: "test-cluster-1",
 					Name:      "hive-cluster-pool-admin-binding",
 				},
-				Subjects: []rbacv1.Subject{{Kind: "User", Name: "test-admin"}, {Kind: "Group", Name: "test-admin-group-1"}},
+				Subjects: []rbacv1.Subject{{Kind: "Group", Name: "test-admin-group-1"}, {Kind: "User", Name: "test-admin"}},
 				RoleRef:  rbacv1.RoleRef{Kind: "ClusterRole", Name: "hive-cluster-pool-admin"},
 			},
 			{
@@ -2936,7 +2936,7 @@ func TestReconcileRBAC(t *testing.T) {
 					Namespace: "test-cluster-1",
 					Name:      "hive-cluster-pool-admin-binding",
 				},
-				Subjects: []rbacv1.Subject{{Kind: "User", Name: "test-admin"}, {Kind: "Group", Name: "test-admin-group-1"}},
+				Subjects: []rbacv1.Subject{{Kind: "Group", Name: "test-admin-group-1"}, {Kind: "User", Name: "test-admin"}},
 				RoleRef:  rbacv1.RoleRef{Kind: "ClusterRole", Name: "hive-cluster-pool-admin"},
 			},
 			{
@@ -2997,7 +2997,7 @@ func TestReconcileRBAC(t *testing.T) {
 					Namespace: "test-cluster-1",
 					Name:      "hive-cluster-pool-admin-binding",
 				},
-				Subjects: []rbacv1.Subject{{Kind: "User", Name: "test-admin-another"}, {Kind: "Group", Name: "test-admin-group-1"}},
+				Subjects: []rbacv1.Subject{{Kind: "Group", Name: "test-admin-group-1"}, {Kind: "User", Name: "test-admin-another"}},
 				RoleRef:  rbacv1.RoleRef{Kind: "ClusterRole", Name: "hive-cluster-pool-admin"},
 			},
 			{
@@ -3060,6 +3060,100 @@ func TestReconcileRBAC(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestReconcileRBACSubjectOrdering is a regression test for a bug where
+// reconcileRBAC aggregated subjects across multiple pool-namespace RoleBindings
+// in non-deterministic List order and compared them with an order-sensitive
+// reflect.DeepEqual. That caused the propagated hive-cluster-pool-admin-binding
+// RoleBinding in every cluster namespace to be rewritten on every reconcile even
+// though its subjects never changed semantically.
+func TestReconcileRBACSubjectOrdering(t *testing.T) {
+	poolNS := testNamespace
+	cdNS := "test-cluster-1"
+	bindingKey := client.ObjectKey{Namespace: cdNS, Name: "hive-cluster-pool-admin-binding"}
+
+	// Two source bindings in the pool namespace, one Group and one User. The
+	// canonical (sorted) order is Group before User.
+	sourceBindings := func() []runtime.Object {
+		return []runtime.Object{
+			&rbacv1.RoleBinding{
+				ObjectMeta: metav1.ObjectMeta{Namespace: poolNS, Name: "group-binding"},
+				Subjects:   []rbacv1.Subject{{Kind: "Group", Name: "pool-admins"}},
+				RoleRef:    rbacv1.RoleRef{Kind: "ClusterRole", Name: "hive-cluster-pool-admin"},
+			},
+			&rbacv1.RoleBinding{
+				ObjectMeta: metav1.ObjectMeta{Namespace: poolNS, Name: "user-binding"},
+				Subjects:   []rbacv1.Subject{{Kind: "User", Name: "alice"}},
+				RoleRef:    rbacv1.RoleRef{Kind: "ClusterRole", Name: "hive-cluster-pool-admin"},
+			},
+			&corev1.Namespace{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:   cdNS,
+					Labels: map[string]string{constants.ClusterPoolNameLabel: testLeasePoolName},
+				},
+			},
+		}
+	}
+	sortedSubjects := []rbacv1.Subject{
+		{Kind: "Group", Name: "pool-admins"},
+		{Kind: "User", Name: "alice"},
+	}
+
+	newReconciler := func(objs ...runtime.Object) (*ReconcileClusterPool, client.Client) {
+		fakeClient := testfake.NewFakeClientBuilder().WithRuntimeObjects(objs...).Build()
+		logger := log.New()
+		return &ReconcileClusterPool{
+			Client:       fakeClient,
+			logger:       logger,
+			expectations: controllerutils.NewExpectations(logger),
+		}, fakeClient
+	}
+	reconcile := func(rcp *ReconcileClusterPool) error {
+		return rcp.reconcileRBAC(&hivev1.ClusterPool{
+			ObjectMeta: metav1.ObjectMeta{Name: testLeasePoolName, Namespace: poolNS},
+		}, log.New())
+	}
+
+	t.Run("creates binding with subjects in canonical order", func(t *testing.T) {
+		rcp, c := newReconciler(sourceBindings()...)
+		require.NoError(t, reconcile(rcp))
+
+		rb := &rbacv1.RoleBinding{}
+		require.NoError(t, c.Get(context.Background(), bindingKey, rb))
+		assert.Equal(t, sortedSubjects, rb.Subjects,
+			"propagated subjects should be stored in canonical sorted order")
+	})
+
+	t.Run("no churn when existing binding has same subjects in different order", func(t *testing.T) {
+		existing := append(sourceBindings(), &rbacv1.RoleBinding{
+			// Same subjects as desired, but persisted in the opposite order
+			// (e.g. written by an older Hive version).
+			ObjectMeta: metav1.ObjectMeta{Namespace: cdNS, Name: "hive-cluster-pool-admin-binding"},
+			Subjects: []rbacv1.Subject{
+				{Kind: "User", Name: "alice"},
+				{Kind: "Group", Name: "pool-admins"},
+			},
+			RoleRef: rbacv1.RoleRef{Kind: "ClusterRole", Name: "hive-cluster-pool-admin"},
+		})
+		rcp, c := newReconciler(existing...)
+
+		before := &rbacv1.RoleBinding{}
+		require.NoError(t, c.Get(context.Background(), bindingKey, before))
+
+		// Reconcile several times; the binding must never be rewritten.
+		for i := 0; i < 3; i++ {
+			require.NoError(t, reconcile(rcp))
+		}
+
+		after := &rbacv1.RoleBinding{}
+		require.NoError(t, c.Get(context.Background(), bindingKey, after))
+
+		assert.Equal(t, before.ResourceVersion, after.ResourceVersion,
+			"RoleBinding was rewritten even though its subjects were unchanged (only order differed)")
+		assert.ElementsMatch(t, sortedSubjects, after.Subjects,
+			"RoleBinding should still bind the same subjects")
+	})
 }
 
 func Test_isBroken(t *testing.T) {

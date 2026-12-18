@@ -1798,7 +1798,7 @@ github.com/onsi/gomega/types
 # github.com/opencontainers/go-digest v1.0.0
 ## explicit; go 1.13
 github.com/opencontainers/go-digest
-# github.com/openshift/api v0.0.0-20261031042726-f677639a402f
+# github.com/openshift/api v0.0.0-20261215204011-22fdc63c3a3e
 ## explicit; go 1.26.0
 github.com/openshift/api
 github.com/openshift/api/annotations
@@ -1861,6 +1861,8 @@ github.com/openshift/api/operatorcontrolplane/v1alpha1
 github.com/openshift/api/osin
 github.com/openshift/api/osin/v1
 github.com/openshift/api/pkg/serialization
+github.com/openshift/api/pki
+github.com/openshift/api/pki/v1
 github.com/openshift/api/project
 github.com/openshift/api/project/v1
 github.com/openshift/api/quota
@@ -1889,7 +1891,7 @@ github.com/openshift/build-machinery-go/make/targets/golang
 github.com/openshift/build-machinery-go/make/targets/openshift
 github.com/openshift/build-machinery-go/make/targets/openshift/operator
 github.com/openshift/build-machinery-go/scripts
-# github.com/openshift/client-go v0.0.0-20261027103500-48133ed95dad
+# github.com/openshift/client-go v0.0.0-20261216162715-8f0f78473d9b
 ## explicit; go 1.26.0
 github.com/openshift/client-go/config/applyconfigurations/config/v1
 github.com/openshift/client-go/config/applyconfigurations/internal

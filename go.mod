@@ -29,7 +29,7 @@ require (
 	github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee
 	github.com/onsi/ginkgo v1.16.5
 	github.com/onsi/gomega v1.45.0
-	github.com/openshift/api v0.0.0-20261031042726-f677639a402f
+	github.com/openshift/api v0.0.0-20261215204011-22fdc63c3a3e
 	github.com/openshift/build-machinery-go v0.0.0-20260902143904-520f675c892b
 	github.com/openshift/cluster-autoscaler-operator v0.0.1-0.20250219201631-227f7537c3b4
 	github.com/openshift/generic-admission-server v1.14.1-0.20260305203524-5df3cca1e3cd
@@ -154,7 +154,7 @@ require (
 
 require (
 	github.com/gobuffalo/flect v1.0.3
-	github.com/openshift/client-go v0.0.0-20261027103500-48133ed95dad
+	github.com/openshift/client-go v0.0.0-20261216162715-8f0f78473d9b
 	go.uber.org/mock v0.6.0
 	golang.org/x/crypto/openpgp v0.1.0-deprecated
 	golang.org/x/perf v0.0.0-20261117185222-4febdb082b2c

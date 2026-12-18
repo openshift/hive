@@ -1,5 +1,5 @@
 /**
- * (C) Copyright IBM Corp. 2024, 2025, 2026.
+ * (C) Copyright IBM Corp. 2020, 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
  */
 
 /*
- * IBM OpenAPI SDK Code Generator Version: 3.116.0-df613dbc-20260803-154903
+ * IBM OpenAPI SDK Code Generator Version: 3.117.1-c28a0a4f-20260924-094841
  */
 
 // Package vpcv1 : Operations and models for the VpcV1 service
@@ -47,7 +47,7 @@ type VpcV1 struct {
 	Generation *int64
 
 	// The API version, in format `YYYY-MM-DD`. For the API behavior documented here, specify any date between `2026-09-01`
-	// and `2026-09-03`.
+	// and `2026-10-06`.
 	Version *string
 }
 
@@ -68,7 +68,7 @@ type VpcV1Options struct {
 	Generation *int64
 
 	// The API version, in format `YYYY-MM-DD`. For the API behavior documented here, specify any date between `2026-09-01`
-	// and `2026-09-03`.
+	// and `2026-10-06`.
 	Version *string
 }
 
@@ -133,7 +133,7 @@ func NewVpcV1(options *VpcV1Options) (service *VpcV1, err error) {
 	}
 
 	if options.Version == nil {
-		options.Version = core.StringPtr("2026-09-01")
+		options.Version = core.StringPtr("2026-10-06")
 	}
 
 	service = &VpcV1{
@@ -26649,6 +26649,237 @@ func (vpc *VpcV1) ListSnapshotInstanceProfilesWithContext(ctx context.Context, l
 	return
 }
 
+// ListSnapshotSoftwareAttachments : List snapshot software attachments associated with a snapshot
+// This request lists software attachments associated with a snapshot.
+//
+// The snapshot software attachments will be sorted by their `created_at` property values, with newest snapshot software
+// attachments first. Software attachments with identical
+// `created_at` property values will in turn be sorted by ascending `name` property values.
+func (vpc *VpcV1) ListSnapshotSoftwareAttachments(listSnapshotSoftwareAttachmentsOptions *ListSnapshotSoftwareAttachmentsOptions) (result *SnapshotSoftwareAttachmentCollection, response *core.DetailedResponse, err error) {
+	result, response, err = vpc.ListSnapshotSoftwareAttachmentsWithContext(context.Background(), listSnapshotSoftwareAttachmentsOptions)
+	err = core.RepurposeSDKProblem(err, "")
+	return
+}
+
+// ListSnapshotSoftwareAttachmentsWithContext is an alternate form of the ListSnapshotSoftwareAttachments method which supports a Context parameter
+func (vpc *VpcV1) ListSnapshotSoftwareAttachmentsWithContext(ctx context.Context, listSnapshotSoftwareAttachmentsOptions *ListSnapshotSoftwareAttachmentsOptions) (result *SnapshotSoftwareAttachmentCollection, response *core.DetailedResponse, err error) {
+	err = core.ValidateNotNil(listSnapshotSoftwareAttachmentsOptions, "listSnapshotSoftwareAttachmentsOptions cannot be nil")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "unexpected-nil-param", common.GetComponentInfo())
+		return
+	}
+	err = core.ValidateStruct(listSnapshotSoftwareAttachmentsOptions, "listSnapshotSoftwareAttachmentsOptions")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "struct-validation-error", common.GetComponentInfo())
+		return
+	}
+
+	pathParamsMap := map[string]string{
+		"snapshot_id": *listSnapshotSoftwareAttachmentsOptions.SnapshotID,
+	}
+
+	builder := core.NewRequestBuilder(core.GET)
+	builder = builder.WithContext(ctx)
+	builder.EnableGzipCompression = vpc.GetEnableGzipCompression()
+	_, err = builder.ResolveRequestURL(vpc.Service.Options.URL, `/snapshots/{snapshot_id}/software_attachments`, pathParamsMap)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "url-resolve-error", common.GetComponentInfo())
+		return
+	}
+
+	sdkHeaders := common.GetSdkHeaders("vpc", "V1", "ListSnapshotSoftwareAttachments")
+	for headerName, headerValue := range sdkHeaders {
+		builder.AddHeader(headerName, headerValue)
+	}
+
+	for headerName, headerValue := range listSnapshotSoftwareAttachmentsOptions.Headers {
+		builder.AddHeader(headerName, headerValue)
+	}
+	builder.AddHeader("Accept", "application/json")
+
+	builder.AddQuery("version", fmt.Sprint(*vpc.Version))
+	builder.AddQuery("generation", fmt.Sprint(*vpc.Generation))
+
+	request, err := builder.Build()
+	if err != nil {
+		err = core.SDKErrorf(err, "", "build-error", common.GetComponentInfo())
+		return
+	}
+
+	var rawResponse map[string]json.RawMessage
+	response, err = vpc.Service.Request(request, &rawResponse)
+	if err != nil {
+		core.EnrichHTTPProblem(err, "list_snapshot_software_attachments", getServiceComponentInfo())
+		err = core.SDKErrorf(err, "", "http-request-err", common.GetComponentInfo())
+		return
+	}
+	if rawResponse != nil {
+		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalSnapshotSoftwareAttachmentCollection)
+		if err != nil {
+			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
+			return
+		}
+		response.Result = result
+	}
+
+	return
+}
+
+// GetSnapshotSoftwareAttachment : Retrieve a snapshot software attachment
+// This request retrieves a single snapshot software attachment specified by identifier in the URL.
+func (vpc *VpcV1) GetSnapshotSoftwareAttachment(getSnapshotSoftwareAttachmentOptions *GetSnapshotSoftwareAttachmentOptions) (result *SnapshotSoftwareAttachment, response *core.DetailedResponse, err error) {
+	result, response, err = vpc.GetSnapshotSoftwareAttachmentWithContext(context.Background(), getSnapshotSoftwareAttachmentOptions)
+	err = core.RepurposeSDKProblem(err, "")
+	return
+}
+
+// GetSnapshotSoftwareAttachmentWithContext is an alternate form of the GetSnapshotSoftwareAttachment method which supports a Context parameter
+func (vpc *VpcV1) GetSnapshotSoftwareAttachmentWithContext(ctx context.Context, getSnapshotSoftwareAttachmentOptions *GetSnapshotSoftwareAttachmentOptions) (result *SnapshotSoftwareAttachment, response *core.DetailedResponse, err error) {
+	err = core.ValidateNotNil(getSnapshotSoftwareAttachmentOptions, "getSnapshotSoftwareAttachmentOptions cannot be nil")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "unexpected-nil-param", common.GetComponentInfo())
+		return
+	}
+	err = core.ValidateStruct(getSnapshotSoftwareAttachmentOptions, "getSnapshotSoftwareAttachmentOptions")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "struct-validation-error", common.GetComponentInfo())
+		return
+	}
+
+	pathParamsMap := map[string]string{
+		"snapshot_id": *getSnapshotSoftwareAttachmentOptions.SnapshotID,
+		"id":          *getSnapshotSoftwareAttachmentOptions.ID,
+	}
+
+	builder := core.NewRequestBuilder(core.GET)
+	builder = builder.WithContext(ctx)
+	builder.EnableGzipCompression = vpc.GetEnableGzipCompression()
+	_, err = builder.ResolveRequestURL(vpc.Service.Options.URL, `/snapshots/{snapshot_id}/software_attachments/{id}`, pathParamsMap)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "url-resolve-error", common.GetComponentInfo())
+		return
+	}
+
+	sdkHeaders := common.GetSdkHeaders("vpc", "V1", "GetSnapshotSoftwareAttachment")
+	for headerName, headerValue := range sdkHeaders {
+		builder.AddHeader(headerName, headerValue)
+	}
+
+	for headerName, headerValue := range getSnapshotSoftwareAttachmentOptions.Headers {
+		builder.AddHeader(headerName, headerValue)
+	}
+	builder.AddHeader("Accept", "application/json")
+
+	builder.AddQuery("version", fmt.Sprint(*vpc.Version))
+	builder.AddQuery("generation", fmt.Sprint(*vpc.Generation))
+
+	request, err := builder.Build()
+	if err != nil {
+		err = core.SDKErrorf(err, "", "build-error", common.GetComponentInfo())
+		return
+	}
+
+	var rawResponse map[string]json.RawMessage
+	response, err = vpc.Service.Request(request, &rawResponse)
+	if err != nil {
+		core.EnrichHTTPProblem(err, "get_snapshot_software_attachment", getServiceComponentInfo())
+		err = core.SDKErrorf(err, "", "http-request-err", common.GetComponentInfo())
+		return
+	}
+	if rawResponse != nil {
+		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalSnapshotSoftwareAttachment)
+		if err != nil {
+			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
+			return
+		}
+		response.Result = result
+	}
+
+	return
+}
+
+// UpdateSnapshotSoftwareAttachment : Update a snapshot software attachment
+// This request updates a snapshot software attachment with the information provided in a snapshot software attachment
+// patch object. The snapshot software attachment patch object is structured in the same way as a retrieved snapshot
+// software attachment and needs to contain only the information to be updated.
+func (vpc *VpcV1) UpdateSnapshotSoftwareAttachment(updateSnapshotSoftwareAttachmentOptions *UpdateSnapshotSoftwareAttachmentOptions) (result *SnapshotSoftwareAttachment, response *core.DetailedResponse, err error) {
+	result, response, err = vpc.UpdateSnapshotSoftwareAttachmentWithContext(context.Background(), updateSnapshotSoftwareAttachmentOptions)
+	err = core.RepurposeSDKProblem(err, "")
+	return
+}
+
+// UpdateSnapshotSoftwareAttachmentWithContext is an alternate form of the UpdateSnapshotSoftwareAttachment method which supports a Context parameter
+func (vpc *VpcV1) UpdateSnapshotSoftwareAttachmentWithContext(ctx context.Context, updateSnapshotSoftwareAttachmentOptions *UpdateSnapshotSoftwareAttachmentOptions) (result *SnapshotSoftwareAttachment, response *core.DetailedResponse, err error) {
+	err = core.ValidateNotNil(updateSnapshotSoftwareAttachmentOptions, "updateSnapshotSoftwareAttachmentOptions cannot be nil")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "unexpected-nil-param", common.GetComponentInfo())
+		return
+	}
+	err = core.ValidateStruct(updateSnapshotSoftwareAttachmentOptions, "updateSnapshotSoftwareAttachmentOptions")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "struct-validation-error", common.GetComponentInfo())
+		return
+	}
+
+	pathParamsMap := map[string]string{
+		"snapshot_id": *updateSnapshotSoftwareAttachmentOptions.SnapshotID,
+		"id":          *updateSnapshotSoftwareAttachmentOptions.ID,
+	}
+
+	builder := core.NewRequestBuilder(core.PATCH)
+	builder = builder.WithContext(ctx)
+	builder.EnableGzipCompression = vpc.GetEnableGzipCompression()
+	_, err = builder.ResolveRequestURL(vpc.Service.Options.URL, `/snapshots/{snapshot_id}/software_attachments/{id}`, pathParamsMap)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "url-resolve-error", common.GetComponentInfo())
+		return
+	}
+
+	sdkHeaders := common.GetSdkHeaders("vpc", "V1", "UpdateSnapshotSoftwareAttachment")
+	for headerName, headerValue := range sdkHeaders {
+		builder.AddHeader(headerName, headerValue)
+	}
+
+	for headerName, headerValue := range updateSnapshotSoftwareAttachmentOptions.Headers {
+		builder.AddHeader(headerName, headerValue)
+	}
+	builder.AddHeader("Accept", "application/json")
+	builder.AddHeader("Content-Type", "application/merge-patch+json")
+
+	builder.AddQuery("version", fmt.Sprint(*vpc.Version))
+	builder.AddQuery("generation", fmt.Sprint(*vpc.Generation))
+
+	_, err = builder.SetBodyContentJSON(updateSnapshotSoftwareAttachmentOptions.SnapshotSoftwareAttachmentPatch)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "set-json-body-error", common.GetComponentInfo())
+		return
+	}
+
+	request, err := builder.Build()
+	if err != nil {
+		err = core.SDKErrorf(err, "", "build-error", common.GetComponentInfo())
+		return
+	}
+
+	var rawResponse map[string]json.RawMessage
+	response, err = vpc.Service.Request(request, &rawResponse)
+	if err != nil {
+		core.EnrichHTTPProblem(err, "update_snapshot_software_attachment", getServiceComponentInfo())
+		err = core.SDKErrorf(err, "", "http-request-err", common.GetComponentInfo())
+		return
+	}
+	if rawResponse != nil {
+		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalSnapshotSoftwareAttachment)
+		if err != nil {
+			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
+			return
+		}
+		response.Result = result
+	}
+
+	return
+}
+
 // ListSubnets : List subnets
 // This request lists subnets in the region. Subnets are contiguous ranges of IP addresses specified in CIDR block
 // notation. Each subnet is within a particular zone and cannot span multiple zones or regions.
@@ -30051,6 +30282,237 @@ func (vpc *VpcV1) CancelVolumeJobWithContext(ctx context.Context, cancelVolumeJo
 	}
 	if rawResponse != nil {
 		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalVolumeJob)
+		if err != nil {
+			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
+			return
+		}
+		response.Result = result
+	}
+
+	return
+}
+
+// ListVolumeSoftwareAttachments : List volume software attachments associated with a volume
+// This request lists software attachments associated with a volume.
+//
+// The volume software attachments will be sorted by their `created_at` property values, with newest volume software
+// attachments first. Software attachments with identical `created_at` property values will in turn be sorted by
+// ascending `name` property values.
+func (vpc *VpcV1) ListVolumeSoftwareAttachments(listVolumeSoftwareAttachmentsOptions *ListVolumeSoftwareAttachmentsOptions) (result *VolumeSoftwareAttachmentCollection, response *core.DetailedResponse, err error) {
+	result, response, err = vpc.ListVolumeSoftwareAttachmentsWithContext(context.Background(), listVolumeSoftwareAttachmentsOptions)
+	err = core.RepurposeSDKProblem(err, "")
+	return
+}
+
+// ListVolumeSoftwareAttachmentsWithContext is an alternate form of the ListVolumeSoftwareAttachments method which supports a Context parameter
+func (vpc *VpcV1) ListVolumeSoftwareAttachmentsWithContext(ctx context.Context, listVolumeSoftwareAttachmentsOptions *ListVolumeSoftwareAttachmentsOptions) (result *VolumeSoftwareAttachmentCollection, response *core.DetailedResponse, err error) {
+	err = core.ValidateNotNil(listVolumeSoftwareAttachmentsOptions, "listVolumeSoftwareAttachmentsOptions cannot be nil")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "unexpected-nil-param", common.GetComponentInfo())
+		return
+	}
+	err = core.ValidateStruct(listVolumeSoftwareAttachmentsOptions, "listVolumeSoftwareAttachmentsOptions")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "struct-validation-error", common.GetComponentInfo())
+		return
+	}
+
+	pathParamsMap := map[string]string{
+		"volume_id": *listVolumeSoftwareAttachmentsOptions.VolumeID,
+	}
+
+	builder := core.NewRequestBuilder(core.GET)
+	builder = builder.WithContext(ctx)
+	builder.EnableGzipCompression = vpc.GetEnableGzipCompression()
+	_, err = builder.ResolveRequestURL(vpc.Service.Options.URL, `/volumes/{volume_id}/software_attachments`, pathParamsMap)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "url-resolve-error", common.GetComponentInfo())
+		return
+	}
+
+	sdkHeaders := common.GetSdkHeaders("vpc", "V1", "ListVolumeSoftwareAttachments")
+	for headerName, headerValue := range sdkHeaders {
+		builder.AddHeader(headerName, headerValue)
+	}
+
+	for headerName, headerValue := range listVolumeSoftwareAttachmentsOptions.Headers {
+		builder.AddHeader(headerName, headerValue)
+	}
+	builder.AddHeader("Accept", "application/json")
+
+	builder.AddQuery("version", fmt.Sprint(*vpc.Version))
+	builder.AddQuery("generation", fmt.Sprint(*vpc.Generation))
+
+	request, err := builder.Build()
+	if err != nil {
+		err = core.SDKErrorf(err, "", "build-error", common.GetComponentInfo())
+		return
+	}
+
+	var rawResponse map[string]json.RawMessage
+	response, err = vpc.Service.Request(request, &rawResponse)
+	if err != nil {
+		core.EnrichHTTPProblem(err, "list_volume_software_attachments", getServiceComponentInfo())
+		err = core.SDKErrorf(err, "", "http-request-err", common.GetComponentInfo())
+		return
+	}
+	if rawResponse != nil {
+		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalVolumeSoftwareAttachmentCollection)
+		if err != nil {
+			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
+			return
+		}
+		response.Result = result
+	}
+
+	return
+}
+
+// GetVolumeSoftwareAttachment : Retrieve a volume software attachment
+// This request retrieves a single volume software attachment specified by identifier in the URL.
+func (vpc *VpcV1) GetVolumeSoftwareAttachment(getVolumeSoftwareAttachmentOptions *GetVolumeSoftwareAttachmentOptions) (result *VolumeSoftwareAttachment, response *core.DetailedResponse, err error) {
+	result, response, err = vpc.GetVolumeSoftwareAttachmentWithContext(context.Background(), getVolumeSoftwareAttachmentOptions)
+	err = core.RepurposeSDKProblem(err, "")
+	return
+}
+
+// GetVolumeSoftwareAttachmentWithContext is an alternate form of the GetVolumeSoftwareAttachment method which supports a Context parameter
+func (vpc *VpcV1) GetVolumeSoftwareAttachmentWithContext(ctx context.Context, getVolumeSoftwareAttachmentOptions *GetVolumeSoftwareAttachmentOptions) (result *VolumeSoftwareAttachment, response *core.DetailedResponse, err error) {
+	err = core.ValidateNotNil(getVolumeSoftwareAttachmentOptions, "getVolumeSoftwareAttachmentOptions cannot be nil")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "unexpected-nil-param", common.GetComponentInfo())
+		return
+	}
+	err = core.ValidateStruct(getVolumeSoftwareAttachmentOptions, "getVolumeSoftwareAttachmentOptions")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "struct-validation-error", common.GetComponentInfo())
+		return
+	}
+
+	pathParamsMap := map[string]string{
+		"volume_id": *getVolumeSoftwareAttachmentOptions.VolumeID,
+		"id":        *getVolumeSoftwareAttachmentOptions.ID,
+	}
+
+	builder := core.NewRequestBuilder(core.GET)
+	builder = builder.WithContext(ctx)
+	builder.EnableGzipCompression = vpc.GetEnableGzipCompression()
+	_, err = builder.ResolveRequestURL(vpc.Service.Options.URL, `/volumes/{volume_id}/software_attachments/{id}`, pathParamsMap)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "url-resolve-error", common.GetComponentInfo())
+		return
+	}
+
+	sdkHeaders := common.GetSdkHeaders("vpc", "V1", "GetVolumeSoftwareAttachment")
+	for headerName, headerValue := range sdkHeaders {
+		builder.AddHeader(headerName, headerValue)
+	}
+
+	for headerName, headerValue := range getVolumeSoftwareAttachmentOptions.Headers {
+		builder.AddHeader(headerName, headerValue)
+	}
+	builder.AddHeader("Accept", "application/json")
+
+	builder.AddQuery("version", fmt.Sprint(*vpc.Version))
+	builder.AddQuery("generation", fmt.Sprint(*vpc.Generation))
+
+	request, err := builder.Build()
+	if err != nil {
+		err = core.SDKErrorf(err, "", "build-error", common.GetComponentInfo())
+		return
+	}
+
+	var rawResponse map[string]json.RawMessage
+	response, err = vpc.Service.Request(request, &rawResponse)
+	if err != nil {
+		core.EnrichHTTPProblem(err, "get_volume_software_attachment", getServiceComponentInfo())
+		err = core.SDKErrorf(err, "", "http-request-err", common.GetComponentInfo())
+		return
+	}
+	if rawResponse != nil {
+		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalVolumeSoftwareAttachment)
+		if err != nil {
+			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
+			return
+		}
+		response.Result = result
+	}
+
+	return
+}
+
+// UpdateVolumeSoftwareAttachment : Update a volume software attachment
+// This request updates a volume software attachment with the information provided in a volume software attachment patch
+// object. The volume software attachment patch object is structured in the same way as a retrieved volume software
+// attachment and needs to contain only the information to be updated.
+func (vpc *VpcV1) UpdateVolumeSoftwareAttachment(updateVolumeSoftwareAttachmentOptions *UpdateVolumeSoftwareAttachmentOptions) (result *VolumeSoftwareAttachment, response *core.DetailedResponse, err error) {
+	result, response, err = vpc.UpdateVolumeSoftwareAttachmentWithContext(context.Background(), updateVolumeSoftwareAttachmentOptions)
+	err = core.RepurposeSDKProblem(err, "")
+	return
+}
+
+// UpdateVolumeSoftwareAttachmentWithContext is an alternate form of the UpdateVolumeSoftwareAttachment method which supports a Context parameter
+func (vpc *VpcV1) UpdateVolumeSoftwareAttachmentWithContext(ctx context.Context, updateVolumeSoftwareAttachmentOptions *UpdateVolumeSoftwareAttachmentOptions) (result *VolumeSoftwareAttachment, response *core.DetailedResponse, err error) {
+	err = core.ValidateNotNil(updateVolumeSoftwareAttachmentOptions, "updateVolumeSoftwareAttachmentOptions cannot be nil")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "unexpected-nil-param", common.GetComponentInfo())
+		return
+	}
+	err = core.ValidateStruct(updateVolumeSoftwareAttachmentOptions, "updateVolumeSoftwareAttachmentOptions")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "struct-validation-error", common.GetComponentInfo())
+		return
+	}
+
+	pathParamsMap := map[string]string{
+		"volume_id": *updateVolumeSoftwareAttachmentOptions.VolumeID,
+		"id":        *updateVolumeSoftwareAttachmentOptions.ID,
+	}
+
+	builder := core.NewRequestBuilder(core.PATCH)
+	builder = builder.WithContext(ctx)
+	builder.EnableGzipCompression = vpc.GetEnableGzipCompression()
+	_, err = builder.ResolveRequestURL(vpc.Service.Options.URL, `/volumes/{volume_id}/software_attachments/{id}`, pathParamsMap)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "url-resolve-error", common.GetComponentInfo())
+		return
+	}
+
+	sdkHeaders := common.GetSdkHeaders("vpc", "V1", "UpdateVolumeSoftwareAttachment")
+	for headerName, headerValue := range sdkHeaders {
+		builder.AddHeader(headerName, headerValue)
+	}
+
+	for headerName, headerValue := range updateVolumeSoftwareAttachmentOptions.Headers {
+		builder.AddHeader(headerName, headerValue)
+	}
+	builder.AddHeader("Accept", "application/json")
+	builder.AddHeader("Content-Type", "application/merge-patch+json")
+
+	builder.AddQuery("version", fmt.Sprint(*vpc.Version))
+	builder.AddQuery("generation", fmt.Sprint(*vpc.Generation))
+
+	_, err = builder.SetBodyContentJSON(updateVolumeSoftwareAttachmentOptions.VolumeSoftwareAttachmentPatch)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "set-json-body-error", common.GetComponentInfo())
+		return
+	}
+
+	request, err := builder.Build()
+	if err != nil {
+		err = core.SDKErrorf(err, "", "build-error", common.GetComponentInfo())
+		return
+	}
+
+	var rawResponse map[string]json.RawMessage
+	response, err = vpc.Service.Request(request, &rawResponse)
+	if err != nil {
+		core.EnrichHTTPProblem(err, "update_volume_software_attachment", getServiceComponentInfo())
+		err = core.SDKErrorf(err, "", "http-request-err", common.GetComponentInfo())
+		return
+	}
+	if rawResponse != nil {
+		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalVolumeSoftwareAttachment)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
 			return
@@ -35261,6 +35723,238 @@ func (vpc *VpcV1) AddVPNGatewayConnectionsPeerCIDRWithContext(ctx context.Contex
 	return
 }
 
+// ListVPNGatewayMembers : List members of a VPN gateway
+// This request lists members of a VPN gateway.
+func (vpc *VpcV1) ListVPNGatewayMembers(listVPNGatewayMembersOptions *ListVPNGatewayMembersOptions) (result *VPNGatewayMemberCollection, response *core.DetailedResponse, err error) {
+	result, response, err = vpc.ListVPNGatewayMembersWithContext(context.Background(), listVPNGatewayMembersOptions)
+	err = core.RepurposeSDKProblem(err, "")
+	return
+}
+
+// ListVPNGatewayMembersWithContext is an alternate form of the ListVPNGatewayMembers method which supports a Context parameter
+func (vpc *VpcV1) ListVPNGatewayMembersWithContext(ctx context.Context, listVPNGatewayMembersOptions *ListVPNGatewayMembersOptions) (result *VPNGatewayMemberCollection, response *core.DetailedResponse, err error) {
+	err = core.ValidateNotNil(listVPNGatewayMembersOptions, "listVPNGatewayMembersOptions cannot be nil")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "unexpected-nil-param", common.GetComponentInfo())
+		return
+	}
+	err = core.ValidateStruct(listVPNGatewayMembersOptions, "listVPNGatewayMembersOptions")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "struct-validation-error", common.GetComponentInfo())
+		return
+	}
+
+	pathParamsMap := map[string]string{
+		"vpn_gateway_id": *listVPNGatewayMembersOptions.VPNGatewayID,
+	}
+
+	builder := core.NewRequestBuilder(core.GET)
+	builder = builder.WithContext(ctx)
+	builder.EnableGzipCompression = vpc.GetEnableGzipCompression()
+	_, err = builder.ResolveRequestURL(vpc.Service.Options.URL, `/vpn_gateways/{vpn_gateway_id}/members`, pathParamsMap)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "url-resolve-error", common.GetComponentInfo())
+		return
+	}
+
+	sdkHeaders := common.GetSdkHeaders("vpc", "V1", "ListVPNGatewayMembers")
+	for headerName, headerValue := range sdkHeaders {
+		builder.AddHeader(headerName, headerValue)
+	}
+
+	for headerName, headerValue := range listVPNGatewayMembersOptions.Headers {
+		builder.AddHeader(headerName, headerValue)
+	}
+	builder.AddHeader("Accept", "application/json")
+
+	builder.AddQuery("version", fmt.Sprint(*vpc.Version))
+	builder.AddQuery("generation", fmt.Sprint(*vpc.Generation))
+
+	request, err := builder.Build()
+	if err != nil {
+		err = core.SDKErrorf(err, "", "build-error", common.GetComponentInfo())
+		return
+	}
+
+	var rawResponse map[string]json.RawMessage
+	response, err = vpc.Service.Request(request, &rawResponse)
+	if err != nil {
+		core.EnrichHTTPProblem(err, "list_vpn_gateway_members", getServiceComponentInfo())
+		err = core.SDKErrorf(err, "", "http-request-err", common.GetComponentInfo())
+		return
+	}
+	if rawResponse != nil {
+		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalVPNGatewayMemberCollection)
+		if err != nil {
+			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
+			return
+		}
+		response.Result = result
+	}
+
+	return
+}
+
+// GetVPNGatewayMember : Retrieve a VPN gateway member
+// This request retrieves a single VPN gateway member specified by the identifier in the URL.
+func (vpc *VpcV1) GetVPNGatewayMember(getVPNGatewayMemberOptions *GetVPNGatewayMemberOptions) (result *VPNGatewayMember, response *core.DetailedResponse, err error) {
+	result, response, err = vpc.GetVPNGatewayMemberWithContext(context.Background(), getVPNGatewayMemberOptions)
+	err = core.RepurposeSDKProblem(err, "")
+	return
+}
+
+// GetVPNGatewayMemberWithContext is an alternate form of the GetVPNGatewayMember method which supports a Context parameter
+func (vpc *VpcV1) GetVPNGatewayMemberWithContext(ctx context.Context, getVPNGatewayMemberOptions *GetVPNGatewayMemberOptions) (result *VPNGatewayMember, response *core.DetailedResponse, err error) {
+	err = core.ValidateNotNil(getVPNGatewayMemberOptions, "getVPNGatewayMemberOptions cannot be nil")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "unexpected-nil-param", common.GetComponentInfo())
+		return
+	}
+	err = core.ValidateStruct(getVPNGatewayMemberOptions, "getVPNGatewayMemberOptions")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "struct-validation-error", common.GetComponentInfo())
+		return
+	}
+
+	pathParamsMap := map[string]string{
+		"vpn_gateway_id": *getVPNGatewayMemberOptions.VPNGatewayID,
+		"id":             *getVPNGatewayMemberOptions.ID,
+	}
+
+	builder := core.NewRequestBuilder(core.GET)
+	builder = builder.WithContext(ctx)
+	builder.EnableGzipCompression = vpc.GetEnableGzipCompression()
+	_, err = builder.ResolveRequestURL(vpc.Service.Options.URL, `/vpn_gateways/{vpn_gateway_id}/members/{id}`, pathParamsMap)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "url-resolve-error", common.GetComponentInfo())
+		return
+	}
+
+	sdkHeaders := common.GetSdkHeaders("vpc", "V1", "GetVPNGatewayMember")
+	for headerName, headerValue := range sdkHeaders {
+		builder.AddHeader(headerName, headerValue)
+	}
+
+	for headerName, headerValue := range getVPNGatewayMemberOptions.Headers {
+		builder.AddHeader(headerName, headerValue)
+	}
+	builder.AddHeader("Accept", "application/json")
+
+	builder.AddQuery("version", fmt.Sprint(*vpc.Version))
+	builder.AddQuery("generation", fmt.Sprint(*vpc.Generation))
+
+	request, err := builder.Build()
+	if err != nil {
+		err = core.SDKErrorf(err, "", "build-error", common.GetComponentInfo())
+		return
+	}
+
+	var rawResponse map[string]json.RawMessage
+	response, err = vpc.Service.Request(request, &rawResponse)
+	if err != nil {
+		core.EnrichHTTPProblem(err, "get_vpn_gateway_member", getServiceComponentInfo())
+		err = core.SDKErrorf(err, "", "http-request-err", common.GetComponentInfo())
+		return
+	}
+	if rawResponse != nil {
+		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalVPNGatewayMember)
+		if err != nil {
+			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
+			return
+		}
+		response.Result = result
+	}
+
+	return
+}
+
+// ReplaceVPNGatewayMember : Replace a VPN gateway member
+// This request sets the subnet for a VPN gateway member by moving it to a new subnet.
+//
+// The existing reserved IP for `private_ip` will be unbound and a new reserved IP will be allocated from the provided
+// subnet.
+func (vpc *VpcV1) ReplaceVPNGatewayMember(replaceVPNGatewayMemberOptions *ReplaceVPNGatewayMemberOptions) (result *VPNGatewayMember, response *core.DetailedResponse, err error) {
+	result, response, err = vpc.ReplaceVPNGatewayMemberWithContext(context.Background(), replaceVPNGatewayMemberOptions)
+	err = core.RepurposeSDKProblem(err, "")
+	return
+}
+
+// ReplaceVPNGatewayMemberWithContext is an alternate form of the ReplaceVPNGatewayMember method which supports a Context parameter
+func (vpc *VpcV1) ReplaceVPNGatewayMemberWithContext(ctx context.Context, replaceVPNGatewayMemberOptions *ReplaceVPNGatewayMemberOptions) (result *VPNGatewayMember, response *core.DetailedResponse, err error) {
+	err = core.ValidateNotNil(replaceVPNGatewayMemberOptions, "replaceVPNGatewayMemberOptions cannot be nil")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "unexpected-nil-param", common.GetComponentInfo())
+		return
+	}
+	err = core.ValidateStruct(replaceVPNGatewayMemberOptions, "replaceVPNGatewayMemberOptions")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "struct-validation-error", common.GetComponentInfo())
+		return
+	}
+
+	pathParamsMap := map[string]string{
+		"vpn_gateway_id": *replaceVPNGatewayMemberOptions.VPNGatewayID,
+		"id":             *replaceVPNGatewayMemberOptions.ID,
+	}
+
+	builder := core.NewRequestBuilder(core.PUT)
+	builder = builder.WithContext(ctx)
+	builder.EnableGzipCompression = vpc.GetEnableGzipCompression()
+	_, err = builder.ResolveRequestURL(vpc.Service.Options.URL, `/vpn_gateways/{vpn_gateway_id}/members/{id}`, pathParamsMap)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "url-resolve-error", common.GetComponentInfo())
+		return
+	}
+
+	sdkHeaders := common.GetSdkHeaders("vpc", "V1", "ReplaceVPNGatewayMember")
+	for headerName, headerValue := range sdkHeaders {
+		builder.AddHeader(headerName, headerValue)
+	}
+
+	for headerName, headerValue := range replaceVPNGatewayMemberOptions.Headers {
+		builder.AddHeader(headerName, headerValue)
+	}
+	builder.AddHeader("Accept", "application/json")
+	builder.AddHeader("Content-Type", "application/json")
+
+	builder.AddQuery("version", fmt.Sprint(*vpc.Version))
+	builder.AddQuery("generation", fmt.Sprint(*vpc.Generation))
+
+	body := make(map[string]interface{})
+	if replaceVPNGatewayMemberOptions.PrivateIP != nil {
+		body["private_ip"] = replaceVPNGatewayMemberOptions.PrivateIP
+	}
+	_, err = builder.SetBodyContentJSON(body)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "set-json-body-error", common.GetComponentInfo())
+		return
+	}
+
+	request, err := builder.Build()
+	if err != nil {
+		err = core.SDKErrorf(err, "", "build-error", common.GetComponentInfo())
+		return
+	}
+
+	var rawResponse map[string]json.RawMessage
+	response, err = vpc.Service.Request(request, &rawResponse)
+	if err != nil {
+		core.EnrichHTTPProblem(err, "replace_vpn_gateway_member", getServiceComponentInfo())
+		err = core.SDKErrorf(err, "", "http-request-err", common.GetComponentInfo())
+		return
+	}
+	if rawResponse != nil {
+		err = core.UnmarshalModel(rawResponse, "", &result, UnmarshalVPNGatewayMember)
+		if err != nil {
+			err = core.SDKErrorf(err, "", "unmarshal-resp-error", common.GetComponentInfo())
+			return
+		}
+		response.Result = result
+	}
+
+	return
+}
+
 // ListVPNGatewayServiceConnections : List VPN gateway service connections
 // This request lists service connections on a VPN gateway. The VPN gateway service connections will be sorted by
 // ascending `created_at` property values. A VPN gateway service connection connects services such as transit gateway to
@@ -36565,7 +37259,7 @@ func (vpc *VpcV1) UpdateVPNServerRouteWithContext(ctx context.Context, updateVPN
 	return
 }
 func getServiceComponentInfo() *core.ProblemComponent {
-	return core.NewProblemComponent(DefaultServiceName, "2026-09-01")
+	return core.NewProblemComponent(DefaultServiceName, "2026-10-06")
 }
 
 // AccountIdentity : Identifies an account by a unique property.
@@ -41395,22 +42089,23 @@ func UnmarshalBareMetalServerNetworkInterface(m map[string]json.RawMessage, resu
 		err = core.SDKErrorf(err, "required discriminator property 'interface_type' not found in JSON object", "missing-discriminator", common.GetComponentInfo())
 		return
 	}
-	if discValue == "hipersocket" {
+	switch discValue {
+	case "hipersocket":
 		err = core.UnmarshalModel(m, "", result, UnmarshalBareMetalServerNetworkInterfaceByHiperSocket)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-BareMetalServerNetworkInterfaceByHiperSocket-error", common.GetComponentInfo())
 		}
-	} else if discValue == "pci" {
+	case "pci":
 		err = core.UnmarshalModel(m, "", result, UnmarshalBareMetalServerNetworkInterfaceByPci)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-BareMetalServerNetworkInterfaceByPci-error", common.GetComponentInfo())
 		}
-	} else if discValue == "vlan" {
+	case "vlan":
 		err = core.UnmarshalModel(m, "", result, UnmarshalBareMetalServerNetworkInterfaceByVlan)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-BareMetalServerNetworkInterfaceByVlan-error", common.GetComponentInfo())
 		}
-	} else {
+	default:
 		errMsg := fmt.Sprintf("unrecognized value for discriminator property 'interface_type': %s", discValue)
 		err = core.SDKErrorf(err, errMsg, "invalid-discriminator", common.GetComponentInfo())
 	}
@@ -41705,22 +42400,23 @@ func UnmarshalBareMetalServerNetworkInterfacePrototype(m map[string]json.RawMess
 		err = core.SDKErrorf(err, "required discriminator property 'interface_type' not found in JSON object", "missing-discriminator", common.GetComponentInfo())
 		return
 	}
-	if discValue == "hipersocket" {
+	switch discValue {
+	case "hipersocket":
 		err = core.UnmarshalModel(m, "", result, UnmarshalBareMetalServerNetworkInterfacePrototypeBareMetalServerNetworkInterfaceByHiperSocketPrototype)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-BareMetalServerNetworkInterfacePrototypeBareMetalServerNetworkInterfaceByHiperSocketPrototype-error", common.GetComponentInfo())
 		}
-	} else if discValue == "pci" {
+	case "pci":
 		err = core.UnmarshalModel(m, "", result, UnmarshalBareMetalServerNetworkInterfacePrototypeBareMetalServerNetworkInterfaceByPciPrototype)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-BareMetalServerNetworkInterfacePrototypeBareMetalServerNetworkInterfaceByPciPrototype-error", common.GetComponentInfo())
 		}
-	} else if discValue == "vlan" {
+	case "vlan":
 		err = core.UnmarshalModel(m, "", result, UnmarshalBareMetalServerNetworkInterfacePrototypeBareMetalServerNetworkInterfaceByVlanPrototype)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-BareMetalServerNetworkInterfacePrototypeBareMetalServerNetworkInterfaceByVlanPrototype-error", common.GetComponentInfo())
 		}
-	} else {
+	default:
 		errMsg := fmt.Sprintf("unrecognized value for discriminator property 'interface_type': %s", discValue)
 		err = core.SDKErrorf(err, errMsg, "invalid-discriminator", common.GetComponentInfo())
 	}
@@ -58487,7 +59183,7 @@ func (floatingIPPatch *FloatingIPPatch) AsPatch() (_patch map[string]interface{}
 	return
 }
 
-// FloatingIPPrototype : FloatingIPPrototype struct
+// FloatingIPPrototype : The prototype object for a floating IP to be created.
 // Models which "extend" this model:
 // - FloatingIPPrototypeFloatingIPByZone
 // - FloatingIPPrototypeFloatingIPByTarget
@@ -62092,6 +62788,44 @@ func (options *GetSnapshotOptions) SetHeaders(param map[string]string) *GetSnaps
 	return options
 }
 
+// GetSnapshotSoftwareAttachmentOptions : The GetSnapshotSoftwareAttachment options.
+type GetSnapshotSoftwareAttachmentOptions struct {
+	// The snapshot identifier.
+	SnapshotID *string `json:"snapshot_id" validate:"required,ne="`
+
+	// The snapshot software attachment identifier.
+	ID *string `json:"id" validate:"required,ne="`
+
+	// Allows users to set headers on API requests.
+	Headers map[string]string
+}
+
+// NewGetSnapshotSoftwareAttachmentOptions : Instantiate GetSnapshotSoftwareAttachmentOptions
+func (*VpcV1) NewGetSnapshotSoftwareAttachmentOptions(snapshotID string, id string) *GetSnapshotSoftwareAttachmentOptions {
+	return &GetSnapshotSoftwareAttachmentOptions{
+		SnapshotID: core.StringPtr(snapshotID),
+		ID:         core.StringPtr(id),
+	}
+}
+
+// SetSnapshotID : Allow user to set SnapshotID
+func (_options *GetSnapshotSoftwareAttachmentOptions) SetSnapshotID(snapshotID string) *GetSnapshotSoftwareAttachmentOptions {
+	_options.SnapshotID = core.StringPtr(snapshotID)
+	return _options
+}
+
+// SetID : Allow user to set ID
+func (_options *GetSnapshotSoftwareAttachmentOptions) SetID(id string) *GetSnapshotSoftwareAttachmentOptions {
+	_options.ID = core.StringPtr(id)
+	return _options
+}
+
+// SetHeaders : Allow user to set Headers
+func (options *GetSnapshotSoftwareAttachmentOptions) SetHeaders(param map[string]string) *GetSnapshotSoftwareAttachmentOptions {
+	options.Headers = param
+	return options
+}
+
 // GetSubnetNetworkACLOptions : The GetSubnetNetworkACL options.
 type GetSubnetNetworkACLOptions struct {
 	// The subnet identifier.
@@ -62398,6 +63132,44 @@ func (_options *GetVolumeProfileOptions) SetName(name string) *GetVolumeProfileO
 
 // SetHeaders : Allow user to set Headers
 func (options *GetVolumeProfileOptions) SetHeaders(param map[string]string) *GetVolumeProfileOptions {
+	options.Headers = param
+	return options
+}
+
+// GetVolumeSoftwareAttachmentOptions : The GetVolumeSoftwareAttachment options.
+type GetVolumeSoftwareAttachmentOptions struct {
+	// The volume identifier.
+	VolumeID *string `json:"volume_id" validate:"required,ne="`
+
+	// The volume software attachment identifier.
+	ID *string `json:"id" validate:"required,ne="`
+
+	// Allows users to set headers on API requests.
+	Headers map[string]string
+}
+
+// NewGetVolumeSoftwareAttachmentOptions : Instantiate GetVolumeSoftwareAttachmentOptions
+func (*VpcV1) NewGetVolumeSoftwareAttachmentOptions(volumeID string, id string) *GetVolumeSoftwareAttachmentOptions {
+	return &GetVolumeSoftwareAttachmentOptions{
+		VolumeID: core.StringPtr(volumeID),
+		ID:       core.StringPtr(id),
+	}
+}
+
+// SetVolumeID : Allow user to set VolumeID
+func (_options *GetVolumeSoftwareAttachmentOptions) SetVolumeID(volumeID string) *GetVolumeSoftwareAttachmentOptions {
+	_options.VolumeID = core.StringPtr(volumeID)
+	return _options
+}
+
+// SetID : Allow user to set ID
+func (_options *GetVolumeSoftwareAttachmentOptions) SetID(id string) *GetVolumeSoftwareAttachmentOptions {
+	_options.ID = core.StringPtr(id)
+	return _options
+}
+
+// SetHeaders : Allow user to set Headers
+func (options *GetVolumeSoftwareAttachmentOptions) SetHeaders(param map[string]string) *GetVolumeSoftwareAttachmentOptions {
 	options.Headers = param
 	return options
 }
@@ -62748,6 +63520,44 @@ func (_options *GetVPNGatewayConnectionOptions) SetID(id string) *GetVPNGatewayC
 
 // SetHeaders : Allow user to set Headers
 func (options *GetVPNGatewayConnectionOptions) SetHeaders(param map[string]string) *GetVPNGatewayConnectionOptions {
+	options.Headers = param
+	return options
+}
+
+// GetVPNGatewayMemberOptions : The GetVPNGatewayMember options.
+type GetVPNGatewayMemberOptions struct {
+	// The VPN gateway identifier.
+	VPNGatewayID *string `json:"vpn_gateway_id" validate:"required,ne="`
+
+	// The VPN gateway member identifier.
+	ID *string `json:"id" validate:"required,ne="`
+
+	// Allows users to set headers on API requests.
+	Headers map[string]string
+}
+
+// NewGetVPNGatewayMemberOptions : Instantiate GetVPNGatewayMemberOptions
+func (*VpcV1) NewGetVPNGatewayMemberOptions(vpnGatewayID string, id string) *GetVPNGatewayMemberOptions {
+	return &GetVPNGatewayMemberOptions{
+		VPNGatewayID: core.StringPtr(vpnGatewayID),
+		ID:           core.StringPtr(id),
+	}
+}
+
+// SetVPNGatewayID : Allow user to set VPNGatewayID
+func (_options *GetVPNGatewayMemberOptions) SetVPNGatewayID(vpnGatewayID string) *GetVPNGatewayMemberOptions {
+	_options.VPNGatewayID = core.StringPtr(vpnGatewayID)
+	return _options
+}
+
+// SetID : Allow user to set ID
+func (_options *GetVPNGatewayMemberOptions) SetID(id string) *GetVPNGatewayMemberOptions {
+	_options.ID = core.StringPtr(id)
+	return _options
+}
+
+// SetHeaders : Allow user to set Headers
+func (options *GetVPNGatewayMemberOptions) SetHeaders(param map[string]string) *GetVPNGatewayMemberOptions {
 	options.Headers = param
 	return options
 }
@@ -80553,6 +81363,34 @@ func (options *ListSnapshotInstanceProfilesOptions) SetHeaders(param map[string]
 	return options
 }
 
+// ListSnapshotSoftwareAttachmentsOptions : The ListSnapshotSoftwareAttachments options.
+type ListSnapshotSoftwareAttachmentsOptions struct {
+	// The snapshot identifier.
+	SnapshotID *string `json:"snapshot_id" validate:"required,ne="`
+
+	// Allows users to set headers on API requests.
+	Headers map[string]string
+}
+
+// NewListSnapshotSoftwareAttachmentsOptions : Instantiate ListSnapshotSoftwareAttachmentsOptions
+func (*VpcV1) NewListSnapshotSoftwareAttachmentsOptions(snapshotID string) *ListSnapshotSoftwareAttachmentsOptions {
+	return &ListSnapshotSoftwareAttachmentsOptions{
+		SnapshotID: core.StringPtr(snapshotID),
+	}
+}
+
+// SetSnapshotID : Allow user to set SnapshotID
+func (_options *ListSnapshotSoftwareAttachmentsOptions) SetSnapshotID(snapshotID string) *ListSnapshotSoftwareAttachmentsOptions {
+	_options.SnapshotID = core.StringPtr(snapshotID)
+	return _options
+}
+
+// SetHeaders : Allow user to set Headers
+func (options *ListSnapshotSoftwareAttachmentsOptions) SetHeaders(param map[string]string) *ListSnapshotSoftwareAttachmentsOptions {
+	options.Headers = param
+	return options
+}
+
 // ListSnapshotsOptions : The ListSnapshots options.
 type ListSnapshotsOptions struct {
 	// A server-provided token determining what resource to start the page on.
@@ -81236,6 +82074,34 @@ func (options *ListVolumeProfilesOptions) SetHeaders(param map[string]string) *L
 	return options
 }
 
+// ListVolumeSoftwareAttachmentsOptions : The ListVolumeSoftwareAttachments options.
+type ListVolumeSoftwareAttachmentsOptions struct {
+	// The volume identifier.
+	VolumeID *string `json:"volume_id" validate:"required,ne="`
+
+	// Allows users to set headers on API requests.
+	Headers map[string]string
+}
+
+// NewListVolumeSoftwareAttachmentsOptions : Instantiate ListVolumeSoftwareAttachmentsOptions
+func (*VpcV1) NewListVolumeSoftwareAttachmentsOptions(volumeID string) *ListVolumeSoftwareAttachmentsOptions {
+	return &ListVolumeSoftwareAttachmentsOptions{
+		VolumeID: core.StringPtr(volumeID),
+	}
+}
+
+// SetVolumeID : Allow user to set VolumeID
+func (_options *ListVolumeSoftwareAttachmentsOptions) SetVolumeID(volumeID string) *ListVolumeSoftwareAttachmentsOptions {
+	_options.VolumeID = core.StringPtr(volumeID)
+	return _options
+}
+
+// SetHeaders : Allow user to set Headers
+func (options *ListVolumeSoftwareAttachmentsOptions) SetHeaders(param map[string]string) *ListVolumeSoftwareAttachmentsOptions {
+	options.Headers = param
+	return options
+}
+
 // ListVolumesOptions : The ListVolumes options.
 type ListVolumesOptions struct {
 	// A server-provided token determining what resource to start the page on.
@@ -81896,6 +82762,34 @@ func (_options *ListVPNGatewayConnectionsPeerCIDRsOptions) SetID(id string) *Lis
 
 // SetHeaders : Allow user to set Headers
 func (options *ListVPNGatewayConnectionsPeerCIDRsOptions) SetHeaders(param map[string]string) *ListVPNGatewayConnectionsPeerCIDRsOptions {
+	options.Headers = param
+	return options
+}
+
+// ListVPNGatewayMembersOptions : The ListVPNGatewayMembers options.
+type ListVPNGatewayMembersOptions struct {
+	// The VPN gateway identifier.
+	VPNGatewayID *string `json:"vpn_gateway_id" validate:"required,ne="`
+
+	// Allows users to set headers on API requests.
+	Headers map[string]string
+}
+
+// NewListVPNGatewayMembersOptions : Instantiate ListVPNGatewayMembersOptions
+func (*VpcV1) NewListVPNGatewayMembersOptions(vpnGatewayID string) *ListVPNGatewayMembersOptions {
+	return &ListVPNGatewayMembersOptions{
+		VPNGatewayID: core.StringPtr(vpnGatewayID),
+	}
+}
+
+// SetVPNGatewayID : Allow user to set VPNGatewayID
+func (_options *ListVPNGatewayMembersOptions) SetVPNGatewayID(vpnGatewayID string) *ListVPNGatewayMembersOptions {
+	_options.VPNGatewayID = core.StringPtr(vpnGatewayID)
+	return _options
+}
+
+// SetHeaders : Allow user to set Headers
+func (options *ListVPNGatewayMembersOptions) SetHeaders(param map[string]string) *ListVPNGatewayMembersOptions {
 	options.Headers = param
 	return options
 }
@@ -84592,13 +85486,13 @@ func UnmarshalLoadBalancerListenerPolicyTarget(m map[string]json.RawMessage, res
 
 // LoadBalancerListenerPolicyTargetPatch : - If `action` is `forward_to_listener`, specify a `LoadBalancerListenerIdentity` for a
 //
-//	listener in this load balancer.
-//   - If `action` is `forward_to_pool`, specify a `LoadBalancerPoolIdentity` for a pool in
-//     this load balancer.
-//   - If `action` is `https_redirect`, specify a
-//     `LoadBalancerListenerPolicyHTTPSRedirectPatch` for a listener in this load balancer
-//     with a `protocol` of `https`.
-//   - If `action` is `redirect`, specify a `LoadBalancerListenerPolicyRedirectURLPatch`.
+//		listener in this load balancer.
+//	  - If `action` is `forward_to_pool`, specify a `LoadBalancerPoolIdentity` for a pool in
+//	    this load balancer.
+//	  - If `action` is `https_redirect`, specify a
+//	    `LoadBalancerListenerPolicyHTTPSRedirectPatch` for a listener in this load balancer
+//	    with a `protocol` of `https`.
+//	  - If `action` is `redirect`, specify a `LoadBalancerListenerPolicyRedirectURLPatch`.
 //
 // Models which "extend" this model:
 // - LoadBalancerListenerPolicyTargetPatchLoadBalancerPoolIdentity
@@ -84717,14 +85611,14 @@ func (loadBalancerListenerPolicyTargetPatch *LoadBalancerListenerPolicyTargetPat
 
 // LoadBalancerListenerPolicyTargetPrototype : - If `action` is `forward_to_listener`, specify a `LoadBalancerListenerIdentity` in this
 //
-//	load balancer to forward to.
-//   - If `action` is `forward_to_pool`, use `LoadBalancerPoolIdentity` to specify a pool in
-//     this load balancer to forward to.
-//   - If `action` is `https_redirect`, use
-//     `LoadBalancerListenerPolicyHTTPSRedirectPrototype` to specify a listener on this
-//     load balancer to redirect to.
-//   - If `action` is `redirect`, use `LoadBalancerListenerPolicyRedirectURLPrototype`to
-//     specify a URL to redirect to.
+//		load balancer to forward to.
+//	  - If `action` is `forward_to_pool`, use `LoadBalancerPoolIdentity` to specify a pool in
+//	    this load balancer to forward to.
+//	  - If `action` is `https_redirect`, use
+//	    `LoadBalancerListenerPolicyHTTPSRedirectPrototype` to specify a listener on this
+//	    load balancer to redirect to.
+//	  - If `action` is `redirect`, use `LoadBalancerListenerPolicyRedirectURLPrototype`to
+//	    specify a URL to redirect to.
 //
 // Models which "extend" this model:
 // - LoadBalancerListenerPolicyTargetPrototypeLoadBalancerPoolIdentity
@@ -89671,1297 +90565,1298 @@ func UnmarshalNetworkACLRule(m map[string]json.RawMessage, result interface{}) (
 		err = core.SDKErrorf(err, "required discriminator property 'protocol' not found in JSON object", "missing-discriminator", common.GetComponentInfo())
 		return
 	}
-	if discValue == "ah" {
+	switch discValue {
+	case "ah":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "any" {
+	case "any":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolAny)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolAny-error", common.GetComponentInfo())
 		}
-	} else if discValue == "esp" {
+	case "esp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "gre" {
+	case "gre":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "icmp" {
+	case "icmp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIcmp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIcmp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "icmp_tcp_udp" {
+	case "icmp_tcp_udp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIcmptcpudp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIcmptcpudp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "ip_in_ip" {
+	case "ip_in_ip":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "l2tp" {
+	case "l2tp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_0" {
+	case "number_0":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_10" {
+	case "number_10":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_100" {
+	case "number_100":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_101" {
+	case "number_101":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_102" {
+	case "number_102":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_103" {
+	case "number_103":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_104" {
+	case "number_104":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_105" {
+	case "number_105":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_106" {
+	case "number_106":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_107" {
+	case "number_107":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_108" {
+	case "number_108":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_109" {
+	case "number_109":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_11" {
+	case "number_11":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_110" {
+	case "number_110":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_111" {
+	case "number_111":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_113" {
+	case "number_113":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_114" {
+	case "number_114":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_116" {
+	case "number_116":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_117" {
+	case "number_117":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_118" {
+	case "number_118":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_119" {
+	case "number_119":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_12" {
+	case "number_12":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_120" {
+	case "number_120":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_121" {
+	case "number_121":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_122" {
+	case "number_122":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_123" {
+	case "number_123":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_124" {
+	case "number_124":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_125" {
+	case "number_125":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_126" {
+	case "number_126":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_127" {
+	case "number_127":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_128" {
+	case "number_128":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_129" {
+	case "number_129":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_13" {
+	case "number_13":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_130" {
+	case "number_130":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_131" {
+	case "number_131":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_133" {
+	case "number_133":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_134" {
+	case "number_134":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_135" {
+	case "number_135":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_136" {
+	case "number_136":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_137" {
+	case "number_137":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_138" {
+	case "number_138":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_139" {
+	case "number_139":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_14" {
+	case "number_14":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_140" {
+	case "number_140":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_141" {
+	case "number_141":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_142" {
+	case "number_142":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_143" {
+	case "number_143":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_144" {
+	case "number_144":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_145" {
+	case "number_145":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_146" {
+	case "number_146":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_147" {
+	case "number_147":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_148" {
+	case "number_148":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_149" {
+	case "number_149":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_15" {
+	case "number_15":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_150" {
+	case "number_150":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_151" {
+	case "number_151":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_152" {
+	case "number_152":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_153" {
+	case "number_153":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_154" {
+	case "number_154":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_155" {
+	case "number_155":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_156" {
+	case "number_156":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_157" {
+	case "number_157":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_158" {
+	case "number_158":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_159" {
+	case "number_159":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_16" {
+	case "number_16":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_160" {
+	case "number_160":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_161" {
+	case "number_161":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_162" {
+	case "number_162":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_163" {
+	case "number_163":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_164" {
+	case "number_164":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_165" {
+	case "number_165":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_166" {
+	case "number_166":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_167" {
+	case "number_167":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_168" {
+	case "number_168":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_169" {
+	case "number_169":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_170" {
+	case "number_170":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_171" {
+	case "number_171":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_172" {
+	case "number_172":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_173" {
+	case "number_173":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_174" {
+	case "number_174":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_175" {
+	case "number_175":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_176" {
+	case "number_176":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_177" {
+	case "number_177":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_178" {
+	case "number_178":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_179" {
+	case "number_179":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_18" {
+	case "number_18":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_180" {
+	case "number_180":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_181" {
+	case "number_181":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_182" {
+	case "number_182":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_183" {
+	case "number_183":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_184" {
+	case "number_184":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_185" {
+	case "number_185":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_186" {
+	case "number_186":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_187" {
+	case "number_187":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_188" {
+	case "number_188":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_189" {
+	case "number_189":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_19" {
+	case "number_19":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_190" {
+	case "number_190":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_191" {
+	case "number_191":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_192" {
+	case "number_192":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_193" {
+	case "number_193":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_194" {
+	case "number_194":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_195" {
+	case "number_195":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_196" {
+	case "number_196":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_197" {
+	case "number_197":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_198" {
+	case "number_198":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_199" {
+	case "number_199":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_2" {
+	case "number_2":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_20" {
+	case "number_20":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_200" {
+	case "number_200":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_201" {
+	case "number_201":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_202" {
+	case "number_202":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_203" {
+	case "number_203":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_204" {
+	case "number_204":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_205" {
+	case "number_205":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_206" {
+	case "number_206":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_207" {
+	case "number_207":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_208" {
+	case "number_208":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_209" {
+	case "number_209":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_21" {
+	case "number_21":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_210" {
+	case "number_210":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_211" {
+	case "number_211":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_212" {
+	case "number_212":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_213" {
+	case "number_213":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_214" {
+	case "number_214":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_215" {
+	case "number_215":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_216" {
+	case "number_216":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_217" {
+	case "number_217":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_218" {
+	case "number_218":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_219" {
+	case "number_219":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_22" {
+	case "number_22":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_220" {
+	case "number_220":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_221" {
+	case "number_221":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_222" {
+	case "number_222":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_223" {
+	case "number_223":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_224" {
+	case "number_224":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_225" {
+	case "number_225":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_226" {
+	case "number_226":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_227" {
+	case "number_227":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_228" {
+	case "number_228":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_229" {
+	case "number_229":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_23" {
+	case "number_23":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_230" {
+	case "number_230":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_231" {
+	case "number_231":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_232" {
+	case "number_232":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_233" {
+	case "number_233":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_234" {
+	case "number_234":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_235" {
+	case "number_235":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_236" {
+	case "number_236":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_237" {
+	case "number_237":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_238" {
+	case "number_238":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_239" {
+	case "number_239":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_24" {
+	case "number_24":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_240" {
+	case "number_240":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_241" {
+	case "number_241":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_242" {
+	case "number_242":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_243" {
+	case "number_243":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_244" {
+	case "number_244":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_245" {
+	case "number_245":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_246" {
+	case "number_246":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_247" {
+	case "number_247":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_248" {
+	case "number_248":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_249" {
+	case "number_249":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_25" {
+	case "number_25":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_250" {
+	case "number_250":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_251" {
+	case "number_251":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_252" {
+	case "number_252":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_253" {
+	case "number_253":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_254" {
+	case "number_254":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_255" {
+	case "number_255":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_26" {
+	case "number_26":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_27" {
+	case "number_27":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_28" {
+	case "number_28":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_29" {
+	case "number_29":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_3" {
+	case "number_3":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_30" {
+	case "number_30":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_31" {
+	case "number_31":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_32" {
+	case "number_32":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_33" {
+	case "number_33":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_34" {
+	case "number_34":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_35" {
+	case "number_35":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_36" {
+	case "number_36":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_37" {
+	case "number_37":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_38" {
+	case "number_38":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_39" {
+	case "number_39":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_40" {
+	case "number_40":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_41" {
+	case "number_41":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_42" {
+	case "number_42":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_43" {
+	case "number_43":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_44" {
+	case "number_44":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_45" {
+	case "number_45":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_48" {
+	case "number_48":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_49" {
+	case "number_49":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_5" {
+	case "number_5":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_52" {
+	case "number_52":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_53" {
+	case "number_53":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_54" {
+	case "number_54":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_55" {
+	case "number_55":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_56" {
+	case "number_56":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_57" {
+	case "number_57":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_58" {
+	case "number_58":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_59" {
+	case "number_59":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_60" {
+	case "number_60":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_61" {
+	case "number_61":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_62" {
+	case "number_62":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_63" {
+	case "number_63":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_64" {
+	case "number_64":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_65" {
+	case "number_65":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_66" {
+	case "number_66":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_67" {
+	case "number_67":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_68" {
+	case "number_68":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_69" {
+	case "number_69":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_7" {
+	case "number_7":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_70" {
+	case "number_70":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_71" {
+	case "number_71":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_72" {
+	case "number_72":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_73" {
+	case "number_73":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_74" {
+	case "number_74":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_75" {
+	case "number_75":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_76" {
+	case "number_76":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_77" {
+	case "number_77":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_78" {
+	case "number_78":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_79" {
+	case "number_79":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_8" {
+	case "number_8":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_80" {
+	case "number_80":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_81" {
+	case "number_81":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_82" {
+	case "number_82":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_83" {
+	case "number_83":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_84" {
+	case "number_84":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_85" {
+	case "number_85":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_86" {
+	case "number_86":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_87" {
+	case "number_87":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_88" {
+	case "number_88":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_89" {
+	case "number_89":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_9" {
+	case "number_9":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_90" {
+	case "number_90":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_91" {
+	case "number_91":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_92" {
+	case "number_92":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_93" {
+	case "number_93":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_94" {
+	case "number_94":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_95" {
+	case "number_95":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_96" {
+	case "number_96":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_97" {
+	case "number_97":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_98" {
+	case "number_98":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_99" {
+	case "number_99":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "rsvp" {
+	case "rsvp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "sctp" {
+	case "sctp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "tcp" {
+	case "tcp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolTcpudp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolTcpudp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "udp" {
+	case "udp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolTcpudp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolTcpudp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "vrrp" {
+	case "vrrp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else {
+	default:
 		// errMsg := fmt.Sprintf("unrecognized value for discriminator property 'protocol': %s", discValue)
 		// err = core.SDKErrorf(err, errMsg, "invalid-discriminator", common.GetComponentInfo())
 		// Fallback to base NetworkACLRule for unknown protocols
@@ -91519,1297 +92414,1298 @@ func UnmarshalNetworkACLRuleItem(m map[string]json.RawMessage, result interface{
 		err = core.SDKErrorf(err, "required discriminator property 'protocol' not found in JSON object", "missing-discriminator", common.GetComponentInfo())
 		return
 	}
-	if discValue == "ah" {
+	switch discValue {
+	case "ah":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "any" {
+	case "any":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolAny)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolAny-error", common.GetComponentInfo())
 		}
-	} else if discValue == "esp" {
+	case "esp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "gre" {
+	case "gre":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "icmp" {
+	case "icmp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIcmp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIcmp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "icmp_tcp_udp" {
+	case "icmp_tcp_udp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIcmptcpudp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIcmptcpudp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "ip_in_ip" {
+	case "ip_in_ip":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "l2tp" {
+	case "l2tp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_0" {
+	case "number_0":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_10" {
+	case "number_10":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_100" {
+	case "number_100":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_101" {
+	case "number_101":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_102" {
+	case "number_102":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_103" {
+	case "number_103":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_104" {
+	case "number_104":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_105" {
+	case "number_105":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_106" {
+	case "number_106":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_107" {
+	case "number_107":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_108" {
+	case "number_108":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_109" {
+	case "number_109":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_11" {
+	case "number_11":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_110" {
+	case "number_110":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_111" {
+	case "number_111":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_113" {
+	case "number_113":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_114" {
+	case "number_114":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_116" {
+	case "number_116":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_117" {
+	case "number_117":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_118" {
+	case "number_118":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_119" {
+	case "number_119":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_12" {
+	case "number_12":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_120" {
+	case "number_120":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_121" {
+	case "number_121":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_122" {
+	case "number_122":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_123" {
+	case "number_123":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_124" {
+	case "number_124":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_125" {
+	case "number_125":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_126" {
+	case "number_126":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_127" {
+	case "number_127":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_128" {
+	case "number_128":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_129" {
+	case "number_129":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_13" {
+	case "number_13":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_130" {
+	case "number_130":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_131" {
+	case "number_131":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_133" {
+	case "number_133":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_134" {
+	case "number_134":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_135" {
+	case "number_135":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_136" {
+	case "number_136":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_137" {
+	case "number_137":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_138" {
+	case "number_138":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_139" {
+	case "number_139":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_14" {
+	case "number_14":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_140" {
+	case "number_140":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_141" {
+	case "number_141":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_142" {
+	case "number_142":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_143" {
+	case "number_143":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_144" {
+	case "number_144":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_145" {
+	case "number_145":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_146" {
+	case "number_146":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_147" {
+	case "number_147":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_148" {
+	case "number_148":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_149" {
+	case "number_149":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_15" {
+	case "number_15":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_150" {
+	case "number_150":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_151" {
+	case "number_151":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_152" {
+	case "number_152":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_153" {
+	case "number_153":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_154" {
+	case "number_154":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_155" {
+	case "number_155":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_156" {
+	case "number_156":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_157" {
+	case "number_157":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_158" {
+	case "number_158":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_159" {
+	case "number_159":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_16" {
+	case "number_16":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_160" {
+	case "number_160":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_161" {
+	case "number_161":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_162" {
+	case "number_162":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_163" {
+	case "number_163":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_164" {
+	case "number_164":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_165" {
+	case "number_165":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_166" {
+	case "number_166":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_167" {
+	case "number_167":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_168" {
+	case "number_168":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_169" {
+	case "number_169":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_170" {
+	case "number_170":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_171" {
+	case "number_171":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_172" {
+	case "number_172":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_173" {
+	case "number_173":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_174" {
+	case "number_174":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_175" {
+	case "number_175":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_176" {
+	case "number_176":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_177" {
+	case "number_177":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_178" {
+	case "number_178":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_179" {
+	case "number_179":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_18" {
+	case "number_18":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_180" {
+	case "number_180":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_181" {
+	case "number_181":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_182" {
+	case "number_182":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_183" {
+	case "number_183":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_184" {
+	case "number_184":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_185" {
+	case "number_185":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_186" {
+	case "number_186":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_187" {
+	case "number_187":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_188" {
+	case "number_188":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_189" {
+	case "number_189":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_19" {
+	case "number_19":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_190" {
+	case "number_190":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_191" {
+	case "number_191":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_192" {
+	case "number_192":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_193" {
+	case "number_193":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_194" {
+	case "number_194":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_195" {
+	case "number_195":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_196" {
+	case "number_196":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_197" {
+	case "number_197":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_198" {
+	case "number_198":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_199" {
+	case "number_199":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_2" {
+	case "number_2":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_20" {
+	case "number_20":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_200" {
+	case "number_200":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_201" {
+	case "number_201":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_202" {
+	case "number_202":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_203" {
+	case "number_203":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_204" {
+	case "number_204":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_205" {
+	case "number_205":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_206" {
+	case "number_206":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_207" {
+	case "number_207":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_208" {
+	case "number_208":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_209" {
+	case "number_209":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_21" {
+	case "number_21":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_210" {
+	case "number_210":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_211" {
+	case "number_211":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_212" {
+	case "number_212":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_213" {
+	case "number_213":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_214" {
+	case "number_214":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_215" {
+	case "number_215":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_216" {
+	case "number_216":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_217" {
+	case "number_217":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_218" {
+	case "number_218":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_219" {
+	case "number_219":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_22" {
+	case "number_22":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_220" {
+	case "number_220":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_221" {
+	case "number_221":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_222" {
+	case "number_222":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_223" {
+	case "number_223":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_224" {
+	case "number_224":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_225" {
+	case "number_225":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_226" {
+	case "number_226":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_227" {
+	case "number_227":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_228" {
+	case "number_228":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_229" {
+	case "number_229":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_23" {
+	case "number_23":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_230" {
+	case "number_230":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_231" {
+	case "number_231":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_232" {
+	case "number_232":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_233" {
+	case "number_233":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_234" {
+	case "number_234":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_235" {
+	case "number_235":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_236" {
+	case "number_236":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_237" {
+	case "number_237":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_238" {
+	case "number_238":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_239" {
+	case "number_239":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_24" {
+	case "number_24":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_240" {
+	case "number_240":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_241" {
+	case "number_241":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_242" {
+	case "number_242":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_243" {
+	case "number_243":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_244" {
+	case "number_244":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_245" {
+	case "number_245":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_246" {
+	case "number_246":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_247" {
+	case "number_247":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_248" {
+	case "number_248":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_249" {
+	case "number_249":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_25" {
+	case "number_25":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_250" {
+	case "number_250":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_251" {
+	case "number_251":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_252" {
+	case "number_252":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_253" {
+	case "number_253":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_254" {
+	case "number_254":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_255" {
+	case "number_255":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_26" {
+	case "number_26":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_27" {
+	case "number_27":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_28" {
+	case "number_28":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_29" {
+	case "number_29":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_3" {
+	case "number_3":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_30" {
+	case "number_30":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_31" {
+	case "number_31":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_32" {
+	case "number_32":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_33" {
+	case "number_33":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_34" {
+	case "number_34":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_35" {
+	case "number_35":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_36" {
+	case "number_36":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_37" {
+	case "number_37":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_38" {
+	case "number_38":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_39" {
+	case "number_39":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_40" {
+	case "number_40":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_41" {
+	case "number_41":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_42" {
+	case "number_42":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_43" {
+	case "number_43":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_44" {
+	case "number_44":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_45" {
+	case "number_45":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_48" {
+	case "number_48":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_49" {
+	case "number_49":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_5" {
+	case "number_5":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_52" {
+	case "number_52":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_53" {
+	case "number_53":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_54" {
+	case "number_54":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_55" {
+	case "number_55":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_56" {
+	case "number_56":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_57" {
+	case "number_57":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_58" {
+	case "number_58":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_59" {
+	case "number_59":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_60" {
+	case "number_60":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_61" {
+	case "number_61":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_62" {
+	case "number_62":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_63" {
+	case "number_63":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_64" {
+	case "number_64":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_65" {
+	case "number_65":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_66" {
+	case "number_66":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_67" {
+	case "number_67":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_68" {
+	case "number_68":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_69" {
+	case "number_69":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_7" {
+	case "number_7":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_70" {
+	case "number_70":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_71" {
+	case "number_71":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_72" {
+	case "number_72":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_73" {
+	case "number_73":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_74" {
+	case "number_74":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_75" {
+	case "number_75":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_76" {
+	case "number_76":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_77" {
+	case "number_77":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_78" {
+	case "number_78":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_79" {
+	case "number_79":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_8" {
+	case "number_8":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_80" {
+	case "number_80":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_81" {
+	case "number_81":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_82" {
+	case "number_82":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_83" {
+	case "number_83":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_84" {
+	case "number_84":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_85" {
+	case "number_85":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_86" {
+	case "number_86":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_87" {
+	case "number_87":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_88" {
+	case "number_88":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_89" {
+	case "number_89":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_9" {
+	case "number_9":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_90" {
+	case "number_90":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_91" {
+	case "number_91":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_92" {
+	case "number_92":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_93" {
+	case "number_93":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_94" {
+	case "number_94":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_95" {
+	case "number_95":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_96" {
+	case "number_96":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_97" {
+	case "number_97":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_98" {
+	case "number_98":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_99" {
+	case "number_99":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "rsvp" {
+	case "rsvp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "sctp" {
+	case "sctp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "tcp" {
+	case "tcp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolTcpudp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolTcpudp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "udp" {
+	case "udp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolTcpudp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolTcpudp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "vrrp" {
+	case "vrrp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalNetworkACLRuleItemNetworkACLRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-NetworkACLRuleItemNetworkACLRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else {
+	default:
 		// errMsg := fmt.Sprintf("unrecognized value for discriminator property 'protocol': %s", discValue)
 		// err = core.SDKErrorf(err, errMsg, "invalid-discriminator", common.GetComponentInfo())
 		// Fallback to base NetworkACLRuleItem for unknown protocols
@@ -97490,6 +98386,57 @@ func (options *ReplaceSubnetRoutingTableOptions) SetHeaders(param map[string]str
 	return options
 }
 
+// ReplaceVPNGatewayMemberOptions : The ReplaceVPNGatewayMember options.
+type ReplaceVPNGatewayMemberOptions struct {
+	// The VPN gateway identifier.
+	VPNGatewayID *string `json:"vpn_gateway_id" validate:"required,ne="`
+
+	// The VPN gateway member identifier.
+	ID *string `json:"id" validate:"required,ne="`
+
+	// The identity of the subnet to which the VPN Gateway member will be relocated.
+	//
+	// A reserved IP will be allocated from the specified `subnet` and assigned to the VPN
+	// gateway member.
+	PrivateIP VPNGatewayMemberPrivateIPPrototypeIntf `json:"private_ip" validate:"required"`
+
+	// Allows users to set headers on API requests.
+	Headers map[string]string
+}
+
+// NewReplaceVPNGatewayMemberOptions : Instantiate ReplaceVPNGatewayMemberOptions
+func (*VpcV1) NewReplaceVPNGatewayMemberOptions(vpnGatewayID string, id string, privateIP VPNGatewayMemberPrivateIPPrototypeIntf) *ReplaceVPNGatewayMemberOptions {
+	return &ReplaceVPNGatewayMemberOptions{
+		VPNGatewayID: core.StringPtr(vpnGatewayID),
+		ID:           core.StringPtr(id),
+		PrivateIP:    privateIP,
+	}
+}
+
+// SetVPNGatewayID : Allow user to set VPNGatewayID
+func (_options *ReplaceVPNGatewayMemberOptions) SetVPNGatewayID(vpnGatewayID string) *ReplaceVPNGatewayMemberOptions {
+	_options.VPNGatewayID = core.StringPtr(vpnGatewayID)
+	return _options
+}
+
+// SetID : Allow user to set ID
+func (_options *ReplaceVPNGatewayMemberOptions) SetID(id string) *ReplaceVPNGatewayMemberOptions {
+	_options.ID = core.StringPtr(id)
+	return _options
+}
+
+// SetPrivateIP : Allow user to set PrivateIP
+func (_options *ReplaceVPNGatewayMemberOptions) SetPrivateIP(privateIP VPNGatewayMemberPrivateIPPrototypeIntf) *ReplaceVPNGatewayMemberOptions {
+	_options.PrivateIP = privateIP
+	return _options
+}
+
+// SetHeaders : Allow user to set Headers
+func (options *ReplaceVPNGatewayMemberOptions) SetHeaders(param map[string]string) *ReplaceVPNGatewayMemberOptions {
+	options.Headers = param
+	return options
+}
+
 // Reservation : Reservation struct
 type Reservation struct {
 	// The affinity policy to use for this reservation:
@@ -99027,6 +99974,83 @@ func UnmarshalReservedIPReference(m map[string]json.RawMessage, result interface
 	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// ReservedIPReferenceVPNGatewayMemberContext : ReservedIPReferenceVPNGatewayMemberContext struct
+type ReservedIPReferenceVPNGatewayMemberContext struct {
+	// The IP address.
+	//
+	// If the address has not yet been selected, the value will be `0.0.0.0`.
+	//
+	// This property may [expand](https://cloud.ibm.com/apidocs/vpc#property-value-expansion) to support IPv6 addresses in
+	// the future.
+	Address *string `json:"address" validate:"required"`
+
+	// If present, this property indicates the referenced resource has been deleted, and provides
+	// some supplementary information.
+	Deleted *Deleted `json:"deleted,omitempty"`
+
+	// The URL for this reserved IP.
+	Href *string `json:"href" validate:"required"`
+
+	// The unique identifier for this reserved IP.
+	ID *string `json:"id" validate:"required"`
+
+	// The name for this reserved IP. The name is unique across all reserved IPs in a subnet.
+	Name *string `json:"name" validate:"required"`
+
+	// The resource type.
+	ResourceType *string `json:"resource_type" validate:"required"`
+
+	Subnet *SubnetReference `json:"subnet" validate:"required"`
+}
+
+// Constants associated with the ReservedIPReferenceVPNGatewayMemberContext.ResourceType property.
+// The resource type.
+const (
+	ReservedIPReferenceVPNGatewayMemberContextResourceTypeSubnetReservedIPConst = "subnet_reserved_ip"
+)
+
+// UnmarshalReservedIPReferenceVPNGatewayMemberContext unmarshals an instance of ReservedIPReferenceVPNGatewayMemberContext from the specified map of raw messages.
+func UnmarshalReservedIPReferenceVPNGatewayMemberContext(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(ReservedIPReferenceVPNGatewayMemberContext)
+	err = core.UnmarshalPrimitive(m, "address", &obj.Address)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "address-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "deleted", &obj.Deleted, UnmarshalDeleted)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "deleted-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
 		return
 	}
 	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
@@ -101361,1297 +102385,1298 @@ func UnmarshalSecurityGroupRule(m map[string]json.RawMessage, result interface{}
 		err = core.SDKErrorf(err, "required discriminator property 'protocol' not found in JSON object", "missing-discriminator", common.GetComponentInfo())
 		return
 	}
-	if discValue == "ah" {
+	switch discValue {
+	case "ah":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "any" {
+	case "any":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolAny)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolAny-error", common.GetComponentInfo())
 		}
-	} else if discValue == "esp" {
+	case "esp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "gre" {
+	case "gre":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "icmp" {
+	case "icmp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleSecurityGroupRuleProtocolIcmp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleSecurityGroupRuleProtocolIcmp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "icmp_tcp_udp" {
+	case "icmp_tcp_udp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIcmptcpudp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIcmptcpudp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "ip_in_ip" {
+	case "ip_in_ip":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "l2tp" {
+	case "l2tp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_0" {
+	case "number_0":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_10" {
+	case "number_10":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_100" {
+	case "number_100":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_101" {
+	case "number_101":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_102" {
+	case "number_102":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_103" {
+	case "number_103":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_104" {
+	case "number_104":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_105" {
+	case "number_105":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_106" {
+	case "number_106":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_107" {
+	case "number_107":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_108" {
+	case "number_108":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_109" {
+	case "number_109":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_11" {
+	case "number_11":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_110" {
+	case "number_110":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_111" {
+	case "number_111":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_113" {
+	case "number_113":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_114" {
+	case "number_114":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_116" {
+	case "number_116":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_117" {
+	case "number_117":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_118" {
+	case "number_118":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_119" {
+	case "number_119":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_12" {
+	case "number_12":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_120" {
+	case "number_120":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_121" {
+	case "number_121":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_122" {
+	case "number_122":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_123" {
+	case "number_123":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_124" {
+	case "number_124":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_125" {
+	case "number_125":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_126" {
+	case "number_126":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_127" {
+	case "number_127":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_128" {
+	case "number_128":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_129" {
+	case "number_129":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_13" {
+	case "number_13":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_130" {
+	case "number_130":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_131" {
+	case "number_131":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_133" {
+	case "number_133":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_134" {
+	case "number_134":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_135" {
+	case "number_135":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_136" {
+	case "number_136":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_137" {
+	case "number_137":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_138" {
+	case "number_138":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_139" {
+	case "number_139":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_14" {
+	case "number_14":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_140" {
+	case "number_140":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_141" {
+	case "number_141":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_142" {
+	case "number_142":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_143" {
+	case "number_143":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_144" {
+	case "number_144":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_145" {
+	case "number_145":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_146" {
+	case "number_146":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_147" {
+	case "number_147":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_148" {
+	case "number_148":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_149" {
+	case "number_149":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_15" {
+	case "number_15":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_150" {
+	case "number_150":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_151" {
+	case "number_151":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_152" {
+	case "number_152":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_153" {
+	case "number_153":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_154" {
+	case "number_154":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_155" {
+	case "number_155":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_156" {
+	case "number_156":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_157" {
+	case "number_157":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_158" {
+	case "number_158":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_159" {
+	case "number_159":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_16" {
+	case "number_16":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_160" {
+	case "number_160":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_161" {
+	case "number_161":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_162" {
+	case "number_162":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_163" {
+	case "number_163":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_164" {
+	case "number_164":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_165" {
+	case "number_165":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_166" {
+	case "number_166":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_167" {
+	case "number_167":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_168" {
+	case "number_168":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_169" {
+	case "number_169":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_170" {
+	case "number_170":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_171" {
+	case "number_171":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_172" {
+	case "number_172":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_173" {
+	case "number_173":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_174" {
+	case "number_174":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_175" {
+	case "number_175":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_176" {
+	case "number_176":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_177" {
+	case "number_177":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_178" {
+	case "number_178":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_179" {
+	case "number_179":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_18" {
+	case "number_18":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_180" {
+	case "number_180":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_181" {
+	case "number_181":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_182" {
+	case "number_182":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_183" {
+	case "number_183":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_184" {
+	case "number_184":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_185" {
+	case "number_185":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_186" {
+	case "number_186":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_187" {
+	case "number_187":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_188" {
+	case "number_188":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_189" {
+	case "number_189":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_19" {
+	case "number_19":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_190" {
+	case "number_190":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_191" {
+	case "number_191":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_192" {
+	case "number_192":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_193" {
+	case "number_193":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_194" {
+	case "number_194":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_195" {
+	case "number_195":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_196" {
+	case "number_196":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_197" {
+	case "number_197":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_198" {
+	case "number_198":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_199" {
+	case "number_199":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_2" {
+	case "number_2":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_20" {
+	case "number_20":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_200" {
+	case "number_200":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_201" {
+	case "number_201":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_202" {
+	case "number_202":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_203" {
+	case "number_203":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_204" {
+	case "number_204":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_205" {
+	case "number_205":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_206" {
+	case "number_206":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_207" {
+	case "number_207":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_208" {
+	case "number_208":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_209" {
+	case "number_209":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_21" {
+	case "number_21":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_210" {
+	case "number_210":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_211" {
+	case "number_211":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_212" {
+	case "number_212":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_213" {
+	case "number_213":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_214" {
+	case "number_214":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_215" {
+	case "number_215":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_216" {
+	case "number_216":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_217" {
+	case "number_217":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_218" {
+	case "number_218":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_219" {
+	case "number_219":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_22" {
+	case "number_22":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_220" {
+	case "number_220":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_221" {
+	case "number_221":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_222" {
+	case "number_222":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_223" {
+	case "number_223":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_224" {
+	case "number_224":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_225" {
+	case "number_225":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_226" {
+	case "number_226":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_227" {
+	case "number_227":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_228" {
+	case "number_228":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_229" {
+	case "number_229":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_23" {
+	case "number_23":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_230" {
+	case "number_230":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_231" {
+	case "number_231":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_232" {
+	case "number_232":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_233" {
+	case "number_233":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_234" {
+	case "number_234":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_235" {
+	case "number_235":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_236" {
+	case "number_236":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_237" {
+	case "number_237":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_238" {
+	case "number_238":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_239" {
+	case "number_239":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_24" {
+	case "number_24":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_240" {
+	case "number_240":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_241" {
+	case "number_241":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_242" {
+	case "number_242":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_243" {
+	case "number_243":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_244" {
+	case "number_244":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_245" {
+	case "number_245":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_246" {
+	case "number_246":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_247" {
+	case "number_247":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_248" {
+	case "number_248":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_249" {
+	case "number_249":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_25" {
+	case "number_25":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_250" {
+	case "number_250":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_251" {
+	case "number_251":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_252" {
+	case "number_252":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_253" {
+	case "number_253":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_254" {
+	case "number_254":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_255" {
+	case "number_255":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_26" {
+	case "number_26":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_27" {
+	case "number_27":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_28" {
+	case "number_28":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_29" {
+	case "number_29":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_3" {
+	case "number_3":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_30" {
+	case "number_30":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_31" {
+	case "number_31":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_32" {
+	case "number_32":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_33" {
+	case "number_33":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_34" {
+	case "number_34":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_35" {
+	case "number_35":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_36" {
+	case "number_36":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_37" {
+	case "number_37":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_38" {
+	case "number_38":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_39" {
+	case "number_39":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_40" {
+	case "number_40":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_41" {
+	case "number_41":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_42" {
+	case "number_42":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_43" {
+	case "number_43":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_44" {
+	case "number_44":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_45" {
+	case "number_45":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_48" {
+	case "number_48":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_49" {
+	case "number_49":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_5" {
+	case "number_5":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_52" {
+	case "number_52":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_53" {
+	case "number_53":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_54" {
+	case "number_54":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_55" {
+	case "number_55":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_56" {
+	case "number_56":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_57" {
+	case "number_57":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_58" {
+	case "number_58":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_59" {
+	case "number_59":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_60" {
+	case "number_60":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_61" {
+	case "number_61":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_62" {
+	case "number_62":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_63" {
+	case "number_63":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_64" {
+	case "number_64":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_65" {
+	case "number_65":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_66" {
+	case "number_66":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_67" {
+	case "number_67":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_68" {
+	case "number_68":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_69" {
+	case "number_69":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_7" {
+	case "number_7":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_70" {
+	case "number_70":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_71" {
+	case "number_71":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_72" {
+	case "number_72":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_73" {
+	case "number_73":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_74" {
+	case "number_74":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_75" {
+	case "number_75":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_76" {
+	case "number_76":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_77" {
+	case "number_77":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_78" {
+	case "number_78":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_79" {
+	case "number_79":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_8" {
+	case "number_8":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_80" {
+	case "number_80":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_81" {
+	case "number_81":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_82" {
+	case "number_82":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_83" {
+	case "number_83":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_84" {
+	case "number_84":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_85" {
+	case "number_85":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_86" {
+	case "number_86":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_87" {
+	case "number_87":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_88" {
+	case "number_88":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_89" {
+	case "number_89":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_9" {
+	case "number_9":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_90" {
+	case "number_90":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_91" {
+	case "number_91":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_92" {
+	case "number_92":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_93" {
+	case "number_93":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_94" {
+	case "number_94":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_95" {
+	case "number_95":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_96" {
+	case "number_96":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_97" {
+	case "number_97":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_98" {
+	case "number_98":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "number_99" {
+	case "number_99":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "rsvp" {
+	case "rsvp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "sctp" {
+	case "sctp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else if discValue == "tcp" {
+	case "tcp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleSecurityGroupRuleProtocolTcpudp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleSecurityGroupRuleProtocolTcpudp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "udp" {
+	case "udp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleSecurityGroupRuleProtocolTcpudp)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleSecurityGroupRuleProtocolTcpudp-error", common.GetComponentInfo())
 		}
-	} else if discValue == "vrrp" {
+	case "vrrp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalSecurityGroupRuleProtocolIndividual)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-SecurityGroupRuleProtocolIndividual-error", common.GetComponentInfo())
 		}
-	} else {
+	default:
 		// errMsg := fmt.Sprintf("unrecognized value for discriminator property 'protocol': %s", discValue)
 		// err = core.SDKErrorf(err, errMsg, "invalid-discriminator", common.GetComponentInfo())
 		// Fallback to base SecurityGroupRule for unknown protocols
@@ -107862,6 +108887,9 @@ type Snapshot struct {
 	// If present, the snapshot consistency group which created this snapshot.
 	SnapshotConsistencyGroup *SnapshotConsistencyGroupReference `json:"snapshot_consistency_group,omitempty"`
 
+	// The software attachments for this snapshot.
+	SoftwareAttachments []SnapshotSoftwareAttachmentReference `json:"software_attachments" validate:"required"`
+
 	// If present, the image from which the data on this snapshot was most directly
 	// provisioned.
 	SourceImage *ImageReference `json:"source_image,omitempty"`
@@ -108033,6 +109061,11 @@ func UnmarshalSnapshot(m map[string]json.RawMessage, result interface{}) (err er
 	err = core.UnmarshalModel(m, "snapshot_consistency_group", &obj.SnapshotConsistencyGroup, UnmarshalSnapshotConsistencyGroupReference)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "snapshot_consistency_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "software_attachments", &obj.SoftwareAttachments, UnmarshalSnapshotSoftwareAttachmentReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "software_attachments-error", common.GetComponentInfo())
 		return
 	}
 	err = core.UnmarshalModel(m, "source_image", &obj.SourceImage, UnmarshalImageReference)
@@ -109281,6 +110314,277 @@ func UnmarshalSnapshotRemote(m map[string]json.RawMessage, result interface{}) (
 	err = core.UnmarshalModel(m, "region", &obj.Region, UnmarshalRegionReference)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "region-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// SnapshotSoftwareAttachment : SnapshotSoftwareAttachment struct
+type SnapshotSoftwareAttachment struct {
+	// The [catalog](https://cloud.ibm.com/docs/account?topic=account-restrict-by-user)
+	// offering for this snapshot software attachment. May be absent if
+	// `software_attachment.lifecycle_state` is not `stable`.
+	CatalogOffering *SnapshotSoftwareAttachmentCatalogOffering `json:"catalog_offering,omitempty"`
+
+	// The date and time that the snapshot software attachment was created.
+	CreatedAt *strfmt.DateTime `json:"created_at" validate:"required"`
+
+	// The entitlement for the snapshot software attachment's licensable software.
+	Entitlement *SnapshotSoftwareAttachmentEntitlement `json:"entitlement,omitempty"`
+
+	// The URL for this snapshot software attachment.
+	Href *string `json:"href" validate:"required"`
+
+	// The unique identifier for this snapshot software attachment.
+	ID *string `json:"id" validate:"required"`
+
+	// The name for this snapshot software attachment. The name is unique across all software attachments for the snapshot.
+	Name *string `json:"name" validate:"required"`
+
+	// The resource type.
+	ResourceType *string `json:"resource_type" validate:"required"`
+}
+
+// Constants associated with the SnapshotSoftwareAttachment.ResourceType property.
+// The resource type.
+const (
+	SnapshotSoftwareAttachmentResourceTypeSnapshotSoftwareAttachmentConst = "snapshot_software_attachment"
+)
+
+// UnmarshalSnapshotSoftwareAttachment unmarshals an instance of SnapshotSoftwareAttachment from the specified map of raw messages.
+func UnmarshalSnapshotSoftwareAttachment(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(SnapshotSoftwareAttachment)
+	err = core.UnmarshalModel(m, "catalog_offering", &obj.CatalogOffering, UnmarshalSnapshotSoftwareAttachmentCatalogOffering)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "catalog_offering-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "created_at", &obj.CreatedAt)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "created_at-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "entitlement", &obj.Entitlement, UnmarshalSnapshotSoftwareAttachmentEntitlement)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "entitlement-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// SnapshotSoftwareAttachmentCatalogOffering : The [catalog](https://cloud.ibm.com/docs/account?topic=account-restrict-by-user) offering for this snapshot software
+// attachment. May be absent if
+// `software_attachment.lifecycle_state` is not `stable`.
+type SnapshotSoftwareAttachmentCatalogOffering struct {
+	// The billing plan for the catalog offering version associated with this snapshot software
+	// attachment.
+	//
+	// If absent, no billing plan is associated with the catalog offering version (free).
+	Plan *CatalogOfferingVersionPlanReference `json:"plan,omitempty"`
+
+	// The catalog offering version associated with this snapshot software attachment.
+	Version *CatalogOfferingVersionReference `json:"version" validate:"required"`
+}
+
+// UnmarshalSnapshotSoftwareAttachmentCatalogOffering unmarshals an instance of SnapshotSoftwareAttachmentCatalogOffering from the specified map of raw messages.
+func UnmarshalSnapshotSoftwareAttachmentCatalogOffering(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(SnapshotSoftwareAttachmentCatalogOffering)
+	err = core.UnmarshalModel(m, "plan", &obj.Plan, UnmarshalCatalogOfferingVersionPlanReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "plan-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "version", &obj.Version, UnmarshalCatalogOfferingVersionReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "version-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// SnapshotSoftwareAttachmentCollection : SnapshotSoftwareAttachmentCollection struct
+type SnapshotSoftwareAttachmentCollection struct {
+	// The software attachments for the snapshot.
+	SoftwareAttachments []SnapshotSoftwareAttachment `json:"software_attachments" validate:"required"`
+}
+
+// UnmarshalSnapshotSoftwareAttachmentCollection unmarshals an instance of SnapshotSoftwareAttachmentCollection from the specified map of raw messages.
+func UnmarshalSnapshotSoftwareAttachmentCollection(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(SnapshotSoftwareAttachmentCollection)
+	err = core.UnmarshalModel(m, "software_attachments", &obj.SoftwareAttachments, UnmarshalSnapshotSoftwareAttachment)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "software_attachments-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// SnapshotSoftwareAttachmentEntitlement : The entitlement for the snapshot software attachment's licensable software.
+type SnapshotSoftwareAttachmentEntitlement struct {
+	// The licensable software for this snapshot software attachment entitlement. The software will be licensed when an
+	// instance is provisioned from this snapshot.
+	LicensableSoftware []SnapshotSoftwareAttachmentEntitlementLicensableSoftware `json:"licensable_software" validate:"required"`
+}
+
+// UnmarshalSnapshotSoftwareAttachmentEntitlement unmarshals an instance of SnapshotSoftwareAttachmentEntitlement from the specified map of raw messages.
+func UnmarshalSnapshotSoftwareAttachmentEntitlement(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(SnapshotSoftwareAttachmentEntitlement)
+	err = core.UnmarshalModel(m, "licensable_software", &obj.LicensableSoftware, UnmarshalSnapshotSoftwareAttachmentEntitlementLicensableSoftware)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "licensable_software-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// SnapshotSoftwareAttachmentEntitlementLicensableSoftware : The licensable software for this snapshot software attachment's entitlement.
+type SnapshotSoftwareAttachmentEntitlementLicensableSoftware struct {
+	// The SKU for this licensable software.
+	Sku *string `json:"sku" validate:"required"`
+
+	Vendor *SnapshotSoftwareAttachmentEntitlementLicensableSoftwareVendor `json:"vendor" validate:"required"`
+}
+
+// UnmarshalSnapshotSoftwareAttachmentEntitlementLicensableSoftware unmarshals an instance of SnapshotSoftwareAttachmentEntitlementLicensableSoftware from the specified map of raw messages.
+func UnmarshalSnapshotSoftwareAttachmentEntitlementLicensableSoftware(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(SnapshotSoftwareAttachmentEntitlementLicensableSoftware)
+	err = core.UnmarshalPrimitive(m, "sku", &obj.Sku)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "sku-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "vendor", &obj.Vendor, UnmarshalSnapshotSoftwareAttachmentEntitlementLicensableSoftwareVendor)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "vendor-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// SnapshotSoftwareAttachmentEntitlementLicensableSoftwareVendor : SnapshotSoftwareAttachmentEntitlementLicensableSoftwareVendor struct
+type SnapshotSoftwareAttachmentEntitlementLicensableSoftwareVendor struct {
+	// The name of the vendor providing this licensable software.
+	Name *string `json:"name" validate:"required"`
+}
+
+// UnmarshalSnapshotSoftwareAttachmentEntitlementLicensableSoftwareVendor unmarshals an instance of SnapshotSoftwareAttachmentEntitlementLicensableSoftwareVendor from the specified map of raw messages.
+func UnmarshalSnapshotSoftwareAttachmentEntitlementLicensableSoftwareVendor(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(SnapshotSoftwareAttachmentEntitlementLicensableSoftwareVendor)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// SnapshotSoftwareAttachmentPatch : SnapshotSoftwareAttachmentPatch struct
+type SnapshotSoftwareAttachmentPatch struct {
+	// The name for this snapshot software attachment. The name must not be used by another software attachment for this
+	// snapshot.
+	Name *string `json:"name,omitempty"`
+}
+
+// UnmarshalSnapshotSoftwareAttachmentPatch unmarshals an instance of SnapshotSoftwareAttachmentPatch from the specified map of raw messages.
+func UnmarshalSnapshotSoftwareAttachmentPatch(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(SnapshotSoftwareAttachmentPatch)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// AsPatch returns a generic map representation of the SnapshotSoftwareAttachmentPatch
+func (snapshotSoftwareAttachmentPatch *SnapshotSoftwareAttachmentPatch) AsPatch() (_patch map[string]interface{}, err error) {
+	_patch = map[string]interface{}{}
+	if !core.IsNil(snapshotSoftwareAttachmentPatch.Name) {
+		_patch["name"] = snapshotSoftwareAttachmentPatch.Name
+	}
+
+	return
+}
+
+// SnapshotSoftwareAttachmentReference : SnapshotSoftwareAttachmentReference struct
+type SnapshotSoftwareAttachmentReference struct {
+	// If present, this property indicates the referenced resource has been deleted, and provides
+	// some supplementary information.
+	Deleted *Deleted `json:"deleted,omitempty"`
+
+	// The URL for this snapshot software attachment.
+	Href *string `json:"href" validate:"required"`
+
+	// The unique identifier for this snapshot software attachment.
+	ID *string `json:"id" validate:"required"`
+
+	// The name for this snapshot software attachment. The name is unique across all software attachments for the snapshot.
+	Name *string `json:"name" validate:"required"`
+
+	// The resource type.
+	ResourceType *string `json:"resource_type" validate:"required"`
+}
+
+// Constants associated with the SnapshotSoftwareAttachmentReference.ResourceType property.
+// The resource type.
+const (
+	SnapshotSoftwareAttachmentReferenceResourceTypeSnapshotSoftwareAttachmentConst = "snapshot_software_attachment"
+)
+
+// UnmarshalSnapshotSoftwareAttachmentReference unmarshals an instance of SnapshotSoftwareAttachmentReference from the specified map of raw messages.
+func UnmarshalSnapshotSoftwareAttachmentReference(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(SnapshotSoftwareAttachmentReference)
+	err = core.UnmarshalModel(m, "deleted", &obj.Deleted, UnmarshalDeleted)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "deleted-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
 		return
 	}
 	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
@@ -112851,6 +114155,54 @@ func (options *UpdateSnapshotOptions) SetHeaders(param map[string]string) *Updat
 	return options
 }
 
+// UpdateSnapshotSoftwareAttachmentOptions : The UpdateSnapshotSoftwareAttachment options.
+type UpdateSnapshotSoftwareAttachmentOptions struct {
+	// The snapshot identifier.
+	SnapshotID *string `json:"snapshot_id" validate:"required,ne="`
+
+	// The snapshot software attachment identifier.
+	ID *string `json:"id" validate:"required,ne="`
+
+	// The snapshot software attachment patch.
+	SnapshotSoftwareAttachmentPatch map[string]interface{} `json:"SnapshotSoftwareAttachment_patch" validate:"required"`
+
+	// Allows users to set headers on API requests.
+	Headers map[string]string
+}
+
+// NewUpdateSnapshotSoftwareAttachmentOptions : Instantiate UpdateSnapshotSoftwareAttachmentOptions
+func (*VpcV1) NewUpdateSnapshotSoftwareAttachmentOptions(snapshotID string, id string, snapshotSoftwareAttachmentPatch map[string]interface{}) *UpdateSnapshotSoftwareAttachmentOptions {
+	return &UpdateSnapshotSoftwareAttachmentOptions{
+		SnapshotID:                      core.StringPtr(snapshotID),
+		ID:                              core.StringPtr(id),
+		SnapshotSoftwareAttachmentPatch: snapshotSoftwareAttachmentPatch,
+	}
+}
+
+// SetSnapshotID : Allow user to set SnapshotID
+func (_options *UpdateSnapshotSoftwareAttachmentOptions) SetSnapshotID(snapshotID string) *UpdateSnapshotSoftwareAttachmentOptions {
+	_options.SnapshotID = core.StringPtr(snapshotID)
+	return _options
+}
+
+// SetID : Allow user to set ID
+func (_options *UpdateSnapshotSoftwareAttachmentOptions) SetID(id string) *UpdateSnapshotSoftwareAttachmentOptions {
+	_options.ID = core.StringPtr(id)
+	return _options
+}
+
+// SetSnapshotSoftwareAttachmentPatch : Allow user to set SnapshotSoftwareAttachmentPatch
+func (_options *UpdateSnapshotSoftwareAttachmentOptions) SetSnapshotSoftwareAttachmentPatch(snapshotSoftwareAttachmentPatch map[string]interface{}) *UpdateSnapshotSoftwareAttachmentOptions {
+	_options.SnapshotSoftwareAttachmentPatch = snapshotSoftwareAttachmentPatch
+	return _options
+}
+
+// SetHeaders : Allow user to set Headers
+func (options *UpdateSnapshotSoftwareAttachmentOptions) SetHeaders(param map[string]string) *UpdateSnapshotSoftwareAttachmentOptions {
+	options.Headers = param
+	return options
+}
+
 // UpdateSubnetOptions : The UpdateSubnet options.
 type UpdateSubnetOptions struct {
 	// The subnet identifier.
@@ -113077,6 +114429,54 @@ func (_options *UpdateVolumeOptions) SetIfMatch(ifMatch string) *UpdateVolumeOpt
 
 // SetHeaders : Allow user to set Headers
 func (options *UpdateVolumeOptions) SetHeaders(param map[string]string) *UpdateVolumeOptions {
+	options.Headers = param
+	return options
+}
+
+// UpdateVolumeSoftwareAttachmentOptions : The UpdateVolumeSoftwareAttachment options.
+type UpdateVolumeSoftwareAttachmentOptions struct {
+	// The volume identifier.
+	VolumeID *string `json:"volume_id" validate:"required,ne="`
+
+	// The volume software attachment identifier.
+	ID *string `json:"id" validate:"required,ne="`
+
+	// The volume software attachment patch.
+	VolumeSoftwareAttachmentPatch map[string]interface{} `json:"VolumeSoftwareAttachment_patch" validate:"required"`
+
+	// Allows users to set headers on API requests.
+	Headers map[string]string
+}
+
+// NewUpdateVolumeSoftwareAttachmentOptions : Instantiate UpdateVolumeSoftwareAttachmentOptions
+func (*VpcV1) NewUpdateVolumeSoftwareAttachmentOptions(volumeID string, id string, volumeSoftwareAttachmentPatch map[string]interface{}) *UpdateVolumeSoftwareAttachmentOptions {
+	return &UpdateVolumeSoftwareAttachmentOptions{
+		VolumeID:                      core.StringPtr(volumeID),
+		ID:                            core.StringPtr(id),
+		VolumeSoftwareAttachmentPatch: volumeSoftwareAttachmentPatch,
+	}
+}
+
+// SetVolumeID : Allow user to set VolumeID
+func (_options *UpdateVolumeSoftwareAttachmentOptions) SetVolumeID(volumeID string) *UpdateVolumeSoftwareAttachmentOptions {
+	_options.VolumeID = core.StringPtr(volumeID)
+	return _options
+}
+
+// SetID : Allow user to set ID
+func (_options *UpdateVolumeSoftwareAttachmentOptions) SetID(id string) *UpdateVolumeSoftwareAttachmentOptions {
+	_options.ID = core.StringPtr(id)
+	return _options
+}
+
+// SetVolumeSoftwareAttachmentPatch : Allow user to set VolumeSoftwareAttachmentPatch
+func (_options *UpdateVolumeSoftwareAttachmentOptions) SetVolumeSoftwareAttachmentPatch(volumeSoftwareAttachmentPatch map[string]interface{}) *UpdateVolumeSoftwareAttachmentOptions {
+	_options.VolumeSoftwareAttachmentPatch = volumeSoftwareAttachmentPatch
+	return _options
+}
+
+// SetHeaders : Allow user to set Headers
+func (options *UpdateVolumeSoftwareAttachmentOptions) SetHeaders(param map[string]string) *UpdateVolumeSoftwareAttachmentOptions {
 	options.Headers = param
 	return options
 }
@@ -115072,8 +116472,8 @@ func UnmarshalVPCRemote(m map[string]json.RawMessage, result interface{}) (err e
 
 // VPNGateway : VPNGateway struct
 // Models which "extend" this model:
-// - VPNGatewayPolicyMode
-// - VPNGatewayRouteMode
+// - VPNGatewayRegionalAvailabilityMode
+// - VPNGatewayZonalAvailabilityMode
 type VPNGateway struct {
 	// The connections for this VPN gateway.
 	Connections []VPNGatewayConnectionReference `json:"connections" validate:"required"`
@@ -115120,13 +116520,15 @@ type VPNGateway struct {
 	// The resource type.
 	ResourceType *string `json:"resource_type" validate:"required"`
 
-	Subnet *SubnetReference `json:"subnet" validate:"required"`
+	Subnet *SubnetReference `json:"subnet,omitempty"`
 
 	// The VPC this VPN gateway resides in.
 	VPC *VPCReference `json:"vpc" validate:"required"`
 
-	// The mode for this VPN gateway.
-	Mode *string `json:"mode,omitempty"`
+	// The availability mode of the VPN gateway:
+	// - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+	//   provides zone-level redundancy.
+	AvailabilityMode *string `json:"availability_mode,omitempty"`
 
 	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
 	// advertise routes with these CIDRs as route destinations.
@@ -115134,6 +116536,9 @@ type VPNGateway struct {
 
 	// The local autonomous system number (ASN) for this VPN gateway and its connections.
 	LocalAsn *int64 `json:"local_asn,omitempty"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode,omitempty"`
 }
 
 // Constants associated with the VPNGateway.HealthState property.
@@ -115169,10 +116574,18 @@ const (
 	VPNGatewayResourceTypeVPNGatewayConst = "vpn_gateway"
 )
 
+// Constants associated with the VPNGateway.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+//     provides zone-level redundancy.
+const (
+	VPNGatewayAvailabilityModeRegionalConst = "regional"
+)
+
 // Constants associated with the VPNGateway.Mode property.
 // The mode for this VPN gateway.
 const (
-	VPNGatewayModePolicyConst = "policy"
+	VPNGatewayModeRouteConst = "route"
 )
 
 func (*VPNGateway) isaVPNGateway() bool {
@@ -115261,9 +116674,9 @@ func UnmarshalVPNGateway(m map[string]json.RawMessage, result interface{}) (err 
 		err = core.SDKErrorf(err, "", "vpc-error", common.GetComponentInfo())
 		return
 	}
-	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
 	if err != nil {
-		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
 		return
 	}
 	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
@@ -115274,6 +116687,11 @@ func UnmarshalVPNGateway(m map[string]json.RawMessage, result interface{}) (err 
 	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
 		return
 	}
 	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
@@ -115430,8 +116848,13 @@ type VPNGatewayConnection struct {
 	StatusReasons []VPNGatewayConnectionStatusReason `json:"status_reasons" validate:"required"`
 
 	// Indicates whether the traffic is distributed between the `up` tunnels of the VPN gateway connection when the VPC
-	// route's next hop is a VPN connection. If `false`, the traffic is only routed through the `up` tunnel with the lower
-	// `public_ip` address.
+	// route's next hop is a VPN connection.
+	//
+	// For a `zonal` VPN gateway, if `false`, the traffic is only routed through the `up` tunnel with the lower `public_ip`
+	// address.
+	//
+	// For a `regional` VPN gateway, if `true`, traffic is distributed across both VPN members (ECMP mode). If `false`,
+	// only the first member of the VPN gateway handles all the traffic (deterministic mode).
 	DistributeTraffic *bool `json:"distribute_traffic,omitempty"`
 
 	Local *VPNGatewayConnectionStaticRouteModeLocal `json:"local,omitempty"`
@@ -115518,17 +116941,18 @@ func UnmarshalVPNGatewayConnection(m map[string]json.RawMessage, result interfac
 		err = core.SDKErrorf(err, "required discriminator property 'mode' not found in JSON object", "missing-discriminator", common.GetComponentInfo())
 		return
 	}
-	if discValue == "policy" {
+	switch discValue {
+	case "policy":
 		err = core.UnmarshalModel(m, "", result, UnmarshalVPNGatewayConnectionPolicyMode)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-VPNGatewayConnectionPolicyMode-error", common.GetComponentInfo())
 		}
-	} else if discValue == "route" {
+	case "route":
 		err = core.UnmarshalModel(m, "", result, UnmarshalVPNGatewayConnectionRouteMode)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-VPNGatewayConnectionRouteMode-error", common.GetComponentInfo())
 		}
-	} else {
+	default:
 		errMsg := fmt.Sprintf("unrecognized value for discriminator property 'mode': %s", discValue)
 		err = core.SDKErrorf(err, errMsg, "invalid-discriminator", common.GetComponentInfo())
 	}
@@ -116318,8 +117742,15 @@ type VPNGatewayConnectionPatch struct {
 	DeadPeerDetection *VPNGatewayConnectionDpdPatch `json:"dead_peer_detection,omitempty"`
 
 	// Indicates whether the traffic is distributed between the `up` tunnels of the VPN gateway connection when the VPC
-	// route's next hop is a VPN connection. If `false`, the traffic is only routed through the `up` tunnel with the lower
-	// `public_ip` address. Before enabling it on VPN connections to on-prem private networks, review
+	// route's next hop is a VPN connection.
+	//
+	// For a `zonal` VPN gateway, if `false`, the traffic is only routed through the `up` tunnel with the lower `public_ip`
+	// address.
+	//
+	// For a `regional` VPN gateway, if `true`, traffic is distributed across both VPN members (ECMP mode). If `false`,
+	// only the first member of the VPN gateway handles all the traffic (deterministic mode).
+	//
+	// Before enabling it on VPN connections to on-prem private networks, review
 	// [distributing traffic
 	// restrictions](https://cloud.ibm.com/docs/vpc?topic=vpc-vpn-limitations#distributing-traffic-restrictions).
 	//
@@ -116793,8 +118224,15 @@ type VPNGatewayConnectionPrototype struct {
 	Psk *string `json:"psk" validate:"required"`
 
 	// Indicates whether the traffic is distributed between the `up` tunnels of the VPN gateway connection when the VPC
-	// route's next hop is a VPN connection. If `false`, the traffic is only routed through the `up` tunnel with the lower
-	// `public_ip` address. Before enabling it on VPN connections to on-prem private networks, review
+	// route's next hop is a VPN connection.
+	//
+	// For a `zonal` VPN gateway, if `false`, the traffic is only routed through the `up` tunnel with the lower `public_ip`
+	// address.
+	//
+	// For a `regional` VPN gateway, if `true`, traffic is distributed across both VPN members (ECMP mode). If `false`,
+	// only the first member of the VPN gateway handles all the traffic (deterministic mode).
+	//
+	// Before enabling it on VPN connections to on-prem private networks, review
 	// [distributing traffic
 	// restrictions](https://cloud.ibm.com/docs/vpc?topic=vpc-vpn-limitations#distributing-traffic-restrictions).
 	DistributeTraffic *bool `json:"distribute_traffic,omitempty"`
@@ -117506,6 +118944,12 @@ type VPNGatewayMember struct {
 	//    health state of `inapplicable`. A `pending` resource may also have this state.
 	HealthState *string `json:"health_state" validate:"required"`
 
+	// The URL for this VPN gateway member.
+	Href *string `json:"href,omitempty"`
+
+	// The unique identifier for this VPN gateway member.
+	ID *string `json:"id,omitempty"`
+
 	// The reasons for the current `lifecycle_state` (if any).
 	LifecycleReasons []VPNGatewayMemberLifecycleReason `json:"lifecycle_reasons" validate:"required"`
 
@@ -117515,7 +118959,7 @@ type VPNGatewayMember struct {
 	// The reserved IP address assigned to the VPN gateway member.
 	//
 	// This property will be present only when the VPN gateway status is `available`.
-	PrivateIP *ReservedIPReference `json:"private_ip" validate:"required"`
+	PrivateIP *ReservedIPReferenceVPNGatewayMemberContext `json:"private_ip" validate:"required"`
 
 	// The public IP address assigned to the VPN gateway member.
 	PublicIP *IP `json:"public_ip" validate:"required"`
@@ -117577,6 +119021,16 @@ func UnmarshalVPNGatewayMember(m map[string]json.RawMessage, result interface{})
 		err = core.SDKErrorf(err, "", "health_state-error", common.GetComponentInfo())
 		return
 	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
 	err = core.UnmarshalModel(m, "lifecycle_reasons", &obj.LifecycleReasons, UnmarshalVPNGatewayMemberLifecycleReason)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "lifecycle_reasons-error", common.GetComponentInfo())
@@ -117587,7 +119041,7 @@ func UnmarshalVPNGatewayMember(m map[string]json.RawMessage, result interface{})
 		err = core.SDKErrorf(err, "", "lifecycle_state-error", common.GetComponentInfo())
 		return
 	}
-	err = core.UnmarshalModel(m, "private_ip", &obj.PrivateIP, UnmarshalReservedIPReference)
+	err = core.UnmarshalModel(m, "private_ip", &obj.PrivateIP, UnmarshalReservedIPReferenceVPNGatewayMemberContext)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "private_ip-error", common.GetComponentInfo())
 		return
@@ -117600,6 +119054,57 @@ func UnmarshalVPNGatewayMember(m map[string]json.RawMessage, result interface{})
 	err = core.UnmarshalPrimitive(m, "role", &obj.Role)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "role-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayMemberCollection : VPNGatewayMemberCollection struct
+type VPNGatewayMemberCollection struct {
+	// A link to the first page of resources.
+	First *PageLink `json:"first" validate:"required"`
+
+	// The maximum number of resources that can be returned by the request.
+	Limit *int64 `json:"limit" validate:"required"`
+
+	// The members for the VPN gateway.
+	Members []VPNGatewayMember `json:"members" validate:"required"`
+
+	// A link to the next page of resources. This property is present for all pages
+	// except the last page.
+	Next *PageLink `json:"next,omitempty"`
+
+	// The total number of resources across all pages.
+	TotalCount *int64 `json:"total_count" validate:"required"`
+}
+
+// UnmarshalVPNGatewayMemberCollection unmarshals an instance of VPNGatewayMemberCollection from the specified map of raw messages.
+func UnmarshalVPNGatewayMemberCollection(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayMemberCollection)
+	err = core.UnmarshalModel(m, "first", &obj.First, UnmarshalPageLink)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "first-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "limit", &obj.Limit)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "limit-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMember)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "next", &obj.Next, UnmarshalPageLink)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "next-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "total_count", &obj.TotalCount)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "total_count-error", common.GetComponentInfo())
 		return
 	}
 	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
@@ -117712,8 +119217,73 @@ func UnmarshalVPNGatewayMemberLifecycleReason(m map[string]json.RawMessage, resu
 	return
 }
 
+// VPNGatewayMemberPrivateIPPrototype : VPNGatewayMemberPrivateIPPrototype struct
+// Models which "extend" this model:
+// - VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext
+type VPNGatewayMemberPrivateIPPrototype struct {
+	// Identifies a subnet by a unique property.
+	Subnet SubnetIdentityIntf `json:"subnet,omitempty"`
+}
+
+func (*VPNGatewayMemberPrivateIPPrototype) isaVPNGatewayMemberPrivateIPPrototype() bool {
+	return true
+}
+
+type VPNGatewayMemberPrivateIPPrototypeIntf interface {
+	isaVPNGatewayMemberPrivateIPPrototype() bool
+}
+
+// UnmarshalVPNGatewayMemberPrivateIPPrototype unmarshals an instance of VPNGatewayMemberPrivateIPPrototype from the specified map of raw messages.
+func UnmarshalVPNGatewayMemberPrivateIPPrototype(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayMemberPrivateIPPrototype)
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayMemberPrototype : VPNGatewayMemberPrototype struct
+type VPNGatewayMemberPrototype struct {
+	// The identity of the subnet the VPN Gateway member will reside in.
+	//
+	// A reserved IP will be allocated from the specified `subnet` and assigned to the VPN
+	// gateway member.
+	PrivateIP VPNGatewayMemberPrivateIPPrototypeIntf `json:"private_ip" validate:"required"`
+}
+
+// NewVPNGatewayMemberPrototype : Instantiate VPNGatewayMemberPrototype (Generic Model Constructor)
+func (*VpcV1) NewVPNGatewayMemberPrototype(privateIP VPNGatewayMemberPrivateIPPrototypeIntf) (_model *VPNGatewayMemberPrototype, err error) {
+	_model = &VPNGatewayMemberPrototype{
+		PrivateIP: privateIP,
+	}
+	err = core.ValidateStruct(_model, "required parameters")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "model-missing-required", common.GetComponentInfo())
+	}
+	return
+}
+
+// UnmarshalVPNGatewayMemberPrototype unmarshals an instance of VPNGatewayMemberPrototype from the specified map of raw messages.
+func UnmarshalVPNGatewayMemberPrototype(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayMemberPrototype)
+	err = core.UnmarshalModel(m, "private_ip", &obj.PrivateIP, UnmarshalVPNGatewayMemberPrivateIPPrototype)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "private_ip-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
 // VPNGatewayPatch : VPNGatewayPatch struct
 type VPNGatewayPatch struct {
+	// The VPN gateway availability mode. Supported by route mode VPN gateways. Cannot be updated to `zonal`.
+	// - `regional`: The VPN gateway will allow members in multiple zones in the region.
+	AvailabilityMode *string `json:"availability_mode,omitempty"`
+
 	// The local autonomous system number (ASN) for this VPN gateway and its connections. The ASN values in the
 	// [restricted ASN list](
 	// https://cloud.ibm.com/docs/vpc?topic=vpc-planning-considerations-vpn#dynamic-route-based-considerations) are
@@ -117724,9 +119294,21 @@ type VPNGatewayPatch struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// Constants associated with the VPNGatewayPatch.AvailabilityMode property.
+// The VPN gateway availability mode. Supported by route mode VPN gateways. Cannot be updated to `zonal`.
+// - `regional`: The VPN gateway will allow members in multiple zones in the region.
+const (
+	VPNGatewayPatchAvailabilityModeRegionalConst = "regional"
+)
+
 // UnmarshalVPNGatewayPatch unmarshals an instance of VPNGatewayPatch from the specified map of raw messages.
 func UnmarshalVPNGatewayPatch(m map[string]json.RawMessage, result interface{}) (err error) {
 	obj := new(VPNGatewayPatch)
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
 	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
@@ -117744,6 +119326,9 @@ func UnmarshalVPNGatewayPatch(m map[string]json.RawMessage, result interface{}) 
 // AsPatch returns a generic map representation of the VPNGatewayPatch
 func (vpnGatewayPatch *VPNGatewayPatch) AsPatch() (_patch map[string]interface{}, err error) {
 	_patch = map[string]interface{}{}
+	if !core.IsNil(vpnGatewayPatch.AvailabilityMode) {
+		_patch["availability_mode"] = vpnGatewayPatch.AvailabilityMode
+	}
 	if !core.IsNil(vpnGatewayPatch.LocalAsn) {
 		_patch["local_asn"] = vpnGatewayPatch.LocalAsn
 	}
@@ -117756,9 +119341,17 @@ func (vpnGatewayPatch *VPNGatewayPatch) AsPatch() (_patch map[string]interface{}
 
 // VPNGatewayPrototype : VPNGatewayPrototype struct
 // Models which "extend" this model:
-// - VPNGatewayPrototypeVPNGatewayRouteModePrototype
-// - VPNGatewayPrototypeVPNGatewayPolicyModePrototype
+// - VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember
+// - VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet
+// - VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember
 type VPNGatewayPrototype struct {
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	// - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+	//   provides zone-level redundancy.
+	AvailabilityMode *string `json:"availability_mode,omitempty"`
+
 	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
 	// will be a hyphenated list of randomly-selected words.
 	Name *string `json:"name,omitempty"`
@@ -117767,8 +119360,8 @@ type VPNGatewayPrototype struct {
 	// group](https://cloud.ibm.com/apidocs/resource-manager#introduction) will be used.
 	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
 
-	// Identifies a subnet by a unique property.
-	Subnet SubnetIdentityIntf `json:"subnet" validate:"required"`
+	// The members to use for the VPN gateway.
+	Members []VPNGatewayMemberPrototype `json:"members,omitempty"`
 
 	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
 	// advertise routes with these CIDRs as route destinations.
@@ -117782,7 +119375,21 @@ type VPNGatewayPrototype struct {
 
 	// The mode for this VPN gateway.
 	Mode *string `json:"mode,omitempty"`
+
+	// Identifies a subnet by a unique property.
+	Subnet SubnetIdentityIntf `json:"subnet,omitempty"`
 }
+
+// Constants associated with the VPNGatewayPrototype.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
+//   - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+//     provides zone-level redundancy.
+const (
+	VPNGatewayPrototypeAvailabilityModeRegionalConst = "regional"
+	VPNGatewayPrototypeAvailabilityModeZonalConst    = "zonal"
+)
 
 // Constants associated with the VPNGatewayPrototype.Mode property.
 // The mode for this VPN gateway.
@@ -117801,6 +119408,11 @@ type VPNGatewayPrototypeIntf interface {
 // UnmarshalVPNGatewayPrototype unmarshals an instance of VPNGatewayPrototype from the specified map of raw messages.
 func UnmarshalVPNGatewayPrototype(m map[string]json.RawMessage, result interface{}) (err error) {
 	obj := new(VPNGatewayPrototype)
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
 	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
@@ -117811,9 +119423,9 @@ func UnmarshalVPNGatewayPrototype(m map[string]json.RawMessage, result interface
 		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
 		return
 	}
-	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetIdentity)
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMemberPrototype)
 	if err != nil {
-		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
 		return
 	}
 	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
@@ -117829,6 +119441,11 @@ func UnmarshalVPNGatewayPrototype(m map[string]json.RawMessage, result interface
 	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
 		return
 	}
 	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
@@ -118582,17 +120199,18 @@ func UnmarshalVPNServerAuthenticationPrototype(m map[string]json.RawMessage, res
 		err = core.SDKErrorf(err, "required discriminator property 'method' not found in JSON object", "missing-discriminator", common.GetComponentInfo())
 		return
 	}
-	if discValue == "certificate" {
+	switch discValue {
+	case "certificate":
 		err = core.UnmarshalModel(m, "", result, UnmarshalVPNServerAuthenticationPrototypeVPNServerAuthenticationByCertificatePrototype)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-VPNServerAuthenticationPrototypeVPNServerAuthenticationByCertificatePrototype-error", common.GetComponentInfo())
 		}
-	} else if discValue == "username" {
+	case "username":
 		err = core.UnmarshalModel(m, "", result, UnmarshalVPNServerAuthenticationPrototypeVPNServerAuthenticationByUsernamePrototype)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-VPNServerAuthenticationPrototypeVPNServerAuthenticationByUsernamePrototype-error", common.GetComponentInfo())
 		}
-	} else {
+	default:
 		errMsg := fmt.Sprintf("unrecognized value for discriminator property 'method': %s", discValue)
 		err = core.SDKErrorf(err, errMsg, "invalid-discriminator", common.GetComponentInfo())
 	}
@@ -120292,6 +121910,9 @@ type Volume struct {
 	// The resource type.
 	ResourceType *string `json:"resource_type" validate:"required"`
 
+	// The software attachments for this volume.
+	SoftwareAttachments []VolumeSoftwareAttachmentReference `json:"software_attachments" validate:"required"`
+
 	// The image from which this volume was created (this may be
 	// [deleted](https://cloud.ibm.com/apidocs/vpc#deleted-resources)).
 	// If absent, this volume was not created from an image.
@@ -120519,6 +122140,11 @@ func UnmarshalVolume(m map[string]json.RawMessage, result interface{}) (err erro
 	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "software_attachments", &obj.SoftwareAttachments, UnmarshalVolumeSoftwareAttachmentReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "software_attachments-error", common.GetComponentInfo())
 		return
 	}
 	err = core.UnmarshalModel(m, "source_image", &obj.SourceImage, UnmarshalImageReference)
@@ -123506,6 +125132,277 @@ func UnmarshalVolumeRemote(m map[string]json.RawMessage, result interface{}) (er
 	err = core.UnmarshalModel(m, "region", &obj.Region, UnmarshalRegionReference)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "region-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VolumeSoftwareAttachment : VolumeSoftwareAttachment struct
+type VolumeSoftwareAttachment struct {
+	// The [catalog](https://cloud.ibm.com/docs/account?topic=account-restrict-by-user)
+	// offering for this volume software attachment. May be absent if
+	// `software_attachment.lifecycle_state` is not `stable`.
+	CatalogOffering *VolumeSoftwareAttachmentCatalogOffering `json:"catalog_offering,omitempty"`
+
+	// The date and time that the volume software attachment was created.
+	CreatedAt *strfmt.DateTime `json:"created_at" validate:"required"`
+
+	// The entitlement for the volume software attachment's licensable software.
+	Entitlement *VolumeSoftwareAttachmentEntitlement `json:"entitlement,omitempty"`
+
+	// The URL for this volume software attachment.
+	Href *string `json:"href" validate:"required"`
+
+	// The unique identifier for this volume software attachment.
+	ID *string `json:"id" validate:"required"`
+
+	// The name for this volume software attachment. The name is unique across all software attachments for the volume.
+	Name *string `json:"name" validate:"required"`
+
+	// The resource type.
+	ResourceType *string `json:"resource_type" validate:"required"`
+}
+
+// Constants associated with the VolumeSoftwareAttachment.ResourceType property.
+// The resource type.
+const (
+	VolumeSoftwareAttachmentResourceTypeVolumeSoftwareAttachmentConst = "volume_software_attachment"
+)
+
+// UnmarshalVolumeSoftwareAttachment unmarshals an instance of VolumeSoftwareAttachment from the specified map of raw messages.
+func UnmarshalVolumeSoftwareAttachment(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VolumeSoftwareAttachment)
+	err = core.UnmarshalModel(m, "catalog_offering", &obj.CatalogOffering, UnmarshalVolumeSoftwareAttachmentCatalogOffering)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "catalog_offering-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "created_at", &obj.CreatedAt)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "created_at-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "entitlement", &obj.Entitlement, UnmarshalVolumeSoftwareAttachmentEntitlement)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "entitlement-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VolumeSoftwareAttachmentCatalogOffering : The [catalog](https://cloud.ibm.com/docs/account?topic=account-restrict-by-user) offering for this volume software
+// attachment. May be absent if
+// `software_attachment.lifecycle_state` is not `stable`.
+type VolumeSoftwareAttachmentCatalogOffering struct {
+	// The billing plan for the catalog offering version associated with this volume software
+	// attachment.
+	//
+	// If absent, no billing plan is associated with the catalog offering version (free).
+	Plan *CatalogOfferingVersionPlanReference `json:"plan,omitempty"`
+
+	// The catalog offering version associated with this volume software attachment.
+	Version *CatalogOfferingVersionReference `json:"version" validate:"required"`
+}
+
+// UnmarshalVolumeSoftwareAttachmentCatalogOffering unmarshals an instance of VolumeSoftwareAttachmentCatalogOffering from the specified map of raw messages.
+func UnmarshalVolumeSoftwareAttachmentCatalogOffering(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VolumeSoftwareAttachmentCatalogOffering)
+	err = core.UnmarshalModel(m, "plan", &obj.Plan, UnmarshalCatalogOfferingVersionPlanReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "plan-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "version", &obj.Version, UnmarshalCatalogOfferingVersionReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "version-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VolumeSoftwareAttachmentCollection : VolumeSoftwareAttachmentCollection struct
+type VolumeSoftwareAttachmentCollection struct {
+	// The software attachments for the volume.
+	SoftwareAttachments []VolumeSoftwareAttachment `json:"software_attachments" validate:"required"`
+}
+
+// UnmarshalVolumeSoftwareAttachmentCollection unmarshals an instance of VolumeSoftwareAttachmentCollection from the specified map of raw messages.
+func UnmarshalVolumeSoftwareAttachmentCollection(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VolumeSoftwareAttachmentCollection)
+	err = core.UnmarshalModel(m, "software_attachments", &obj.SoftwareAttachments, UnmarshalVolumeSoftwareAttachment)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "software_attachments-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VolumeSoftwareAttachmentEntitlement : The entitlement for the volume software attachment's licensable software.
+type VolumeSoftwareAttachmentEntitlement struct {
+	// The licensable software for this volume software attachment entitlement. The software will be licensed when an
+	// instance is provisioned from this volume.
+	LicensableSoftware []VolumeSoftwareAttachmentEntitlementLicensableSoftware `json:"licensable_software" validate:"required"`
+}
+
+// UnmarshalVolumeSoftwareAttachmentEntitlement unmarshals an instance of VolumeSoftwareAttachmentEntitlement from the specified map of raw messages.
+func UnmarshalVolumeSoftwareAttachmentEntitlement(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VolumeSoftwareAttachmentEntitlement)
+	err = core.UnmarshalModel(m, "licensable_software", &obj.LicensableSoftware, UnmarshalVolumeSoftwareAttachmentEntitlementLicensableSoftware)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "licensable_software-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VolumeSoftwareAttachmentEntitlementLicensableSoftware : VolumeSoftwareAttachmentEntitlementLicensableSoftware struct
+type VolumeSoftwareAttachmentEntitlementLicensableSoftware struct {
+	// The SKU for this licensable software.
+	Sku *string `json:"sku" validate:"required"`
+
+	Vendor *VolumeSoftwareAttachmentEntitlementLicensableSoftwareVendor `json:"vendor" validate:"required"`
+}
+
+// UnmarshalVolumeSoftwareAttachmentEntitlementLicensableSoftware unmarshals an instance of VolumeSoftwareAttachmentEntitlementLicensableSoftware from the specified map of raw messages.
+func UnmarshalVolumeSoftwareAttachmentEntitlementLicensableSoftware(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VolumeSoftwareAttachmentEntitlementLicensableSoftware)
+	err = core.UnmarshalPrimitive(m, "sku", &obj.Sku)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "sku-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "vendor", &obj.Vendor, UnmarshalVolumeSoftwareAttachmentEntitlementLicensableSoftwareVendor)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "vendor-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VolumeSoftwareAttachmentEntitlementLicensableSoftwareVendor : VolumeSoftwareAttachmentEntitlementLicensableSoftwareVendor struct
+type VolumeSoftwareAttachmentEntitlementLicensableSoftwareVendor struct {
+	// The name of the vendor providing this licensable software.
+	Name *string `json:"name" validate:"required"`
+}
+
+// UnmarshalVolumeSoftwareAttachmentEntitlementLicensableSoftwareVendor unmarshals an instance of VolumeSoftwareAttachmentEntitlementLicensableSoftwareVendor from the specified map of raw messages.
+func UnmarshalVolumeSoftwareAttachmentEntitlementLicensableSoftwareVendor(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VolumeSoftwareAttachmentEntitlementLicensableSoftwareVendor)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VolumeSoftwareAttachmentPatch : VolumeSoftwareAttachmentPatch struct
+type VolumeSoftwareAttachmentPatch struct {
+	// The name for this volume software attachment. The name must not be used by another software attachment for this
+	// volume.
+	Name *string `json:"name,omitempty"`
+}
+
+// UnmarshalVolumeSoftwareAttachmentPatch unmarshals an instance of VolumeSoftwareAttachmentPatch from the specified map of raw messages.
+func UnmarshalVolumeSoftwareAttachmentPatch(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VolumeSoftwareAttachmentPatch)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// AsPatch returns a generic map representation of the VolumeSoftwareAttachmentPatch
+func (volumeSoftwareAttachmentPatch *VolumeSoftwareAttachmentPatch) AsPatch() (_patch map[string]interface{}, err error) {
+	_patch = map[string]interface{}{}
+	if !core.IsNil(volumeSoftwareAttachmentPatch.Name) {
+		_patch["name"] = volumeSoftwareAttachmentPatch.Name
+	}
+
+	return
+}
+
+// VolumeSoftwareAttachmentReference : VolumeSoftwareAttachmentReference struct
+type VolumeSoftwareAttachmentReference struct {
+	// If present, this property indicates the referenced resource has been deleted, and provides
+	// some supplementary information.
+	Deleted *Deleted `json:"deleted,omitempty"`
+
+	// The URL for this volume software attachment.
+	Href *string `json:"href" validate:"required"`
+
+	// The unique identifier for this volume software attachment.
+	ID *string `json:"id" validate:"required"`
+
+	// The name for this volume software attachment. The name is unique across all software attachments for the volume.
+	Name *string `json:"name" validate:"required"`
+
+	// The resource type.
+	ResourceType *string `json:"resource_type" validate:"required"`
+}
+
+// Constants associated with the VolumeSoftwareAttachmentReference.ResourceType property.
+// The resource type.
+const (
+	VolumeSoftwareAttachmentReferenceResourceTypeVolumeSoftwareAttachmentConst = "volume_software_attachment"
+)
+
+// UnmarshalVolumeSoftwareAttachmentReference unmarshals an instance of VolumeSoftwareAttachmentReference from the specified map of raw messages.
+func UnmarshalVolumeSoftwareAttachmentReference(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VolumeSoftwareAttachmentReference)
+	err = core.UnmarshalModel(m, "deleted", &obj.Deleted, UnmarshalDeleted)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "deleted-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
 		return
 	}
 	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
@@ -158753,8 +160650,15 @@ type VPNGatewayConnectionPrototypeVPNGatewayConnectionDynamicRouteModePrototype 
 	Psk *string `json:"psk" validate:"required"`
 
 	// Indicates whether the traffic is distributed between the `up` tunnels of the VPN gateway connection when the VPC
-	// route's next hop is a VPN connection. If `false`, the traffic is only routed through the `up` tunnel with the lower
-	// `public_ip` address. Before enabling it on VPN connections to on-prem private networks, review
+	// route's next hop is a VPN connection.
+	//
+	// For a `zonal` VPN gateway, if `false`, the traffic is only routed through the `up` tunnel with the lower `public_ip`
+	// address.
+	//
+	// For a `regional` VPN gateway, if `true`, traffic is distributed across both VPN members (ECMP mode). If `false`,
+	// only the first member of the VPN gateway handles all the traffic (deterministic mode).
+	//
+	// Before enabling it on VPN connections to on-prem private networks, review
 	// [distributing traffic
 	// restrictions](https://cloud.ibm.com/docs/vpc?topic=vpc-vpn-limitations#distributing-traffic-restrictions).
 	DistributeTraffic *bool `json:"distribute_traffic,omitempty"`
@@ -159021,8 +160925,15 @@ type VPNGatewayConnectionPrototypeVPNGatewayConnectionStaticRouteModePrototype s
 	Psk *string `json:"psk" validate:"required"`
 
 	// Indicates whether the traffic is distributed between the `up` tunnels of the VPN gateway connection when the VPC
-	// route's next hop is a VPN connection. If `false`, the traffic is only routed through the `up` tunnel with the lower
-	// `public_ip` address. Before enabling it on VPN connections to on-prem private networks, review
+	// route's next hop is a VPN connection.
+	//
+	// For a `zonal` VPN gateway, if `false`, the traffic is only routed through the `up` tunnel with the lower `public_ip`
+	// address.
+	//
+	// For a `regional` VPN gateway, if `true`, traffic is distributed across both VPN members (ECMP mode). If `false`,
+	// only the first member of the VPN gateway handles all the traffic (deterministic mode).
+	//
+	// Before enabling it on VPN connections to on-prem private networks, review
 	// [distributing traffic
 	// restrictions](https://cloud.ibm.com/docs/vpc?topic=vpc-vpn-limitations#distributing-traffic-restrictions).
 	DistributeTraffic *bool `json:"distribute_traffic,omitempty"`
@@ -159198,8 +161109,13 @@ type VPNGatewayConnectionRouteMode struct {
 	StatusReasons []VPNGatewayConnectionStatusReason `json:"status_reasons" validate:"required"`
 
 	// Indicates whether the traffic is distributed between the `up` tunnels of the VPN gateway connection when the VPC
-	// route's next hop is a VPN connection. If `false`, the traffic is only routed through the `up` tunnel with the lower
-	// `public_ip` address.
+	// route's next hop is a VPN connection.
+	//
+	// For a `zonal` VPN gateway, if `false`, the traffic is only routed through the `up` tunnel with the lower `public_ip`
+	// address.
+	//
+	// For a `regional` VPN gateway, if `true`, traffic is distributed across both VPN members (ECMP mode). If `false`,
+	// only the first member of the VPN gateway handles all the traffic (deterministic mode).
 	DistributeTraffic *bool `json:"distribute_traffic,omitempty"`
 
 	Local *VPNGatewayConnectionStaticRouteModeLocal `json:"local,omitempty"`
@@ -159291,17 +161207,18 @@ func UnmarshalVPNGatewayConnectionRouteMode(m map[string]json.RawMessage, result
 		err = core.SDKErrorf(err, "required discriminator property 'routing_protocol' not found in JSON object", "missing-discriminator", common.GetComponentInfo())
 		return
 	}
-	if discValue == "bgp" {
+	switch discValue {
+	case "bgp":
 		err = core.UnmarshalModel(m, "", result, UnmarshalVPNGatewayConnectionRouteModeVPNGatewayConnectionDynamicRouteMode)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-VPNGatewayConnectionRouteModeVPNGatewayConnectionDynamicRouteMode-error", common.GetComponentInfo())
 		}
-	} else if discValue == "none" {
+	case "none":
 		err = core.UnmarshalModel(m, "", result, UnmarshalVPNGatewayConnectionRouteModeVPNGatewayConnectionStaticRouteMode)
 		if err != nil {
 			err = core.SDKErrorf(err, "", "unmarshal-VPNGatewayConnectionRouteModeVPNGatewayConnectionStaticRouteMode-error", common.GetComponentInfo())
 		}
-	} else {
+	default:
 		errMsg := fmt.Sprintf("unrecognized value for discriminator property 'routing_protocol': %s", discValue)
 		err = core.SDKErrorf(err, errMsg, "invalid-discriminator", common.GetComponentInfo())
 	}
@@ -159494,219 +161411,17 @@ func UnmarshalVPNGatewayConnectionStaticRouteModePeerVPNGatewayConnectionPeerByF
 	return
 }
 
-// VPNGatewayPolicyMode : VPNGatewayPolicyMode struct
-// This model "extends" VPNGateway
-type VPNGatewayPolicyMode struct {
-	// The connections for this VPN gateway.
-	Connections []VPNGatewayConnectionReference `json:"connections" validate:"required"`
-
-	// The date and time that this VPN gateway was created.
-	CreatedAt *strfmt.DateTime `json:"created_at" validate:"required"`
-
-	// The CRN for this VPN gateway.
-	CRN *string `json:"crn" validate:"required"`
-
-	// The reasons for the current `health_state` (if any).
-	HealthReasons []VPNGatewayHealthReason `json:"health_reasons" validate:"required"`
-
-	// The health of this resource:
-	// - `ok`: No abnormal behavior detected
-	// - `degraded`: Experiencing compromised performance, capacity, or connectivity
-	// - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
-	// - `inapplicable`: The health state does not apply because of the current lifecycle
-	//    state. A resource with a lifecycle state of `failed` or `deleting` will have a
-	//    health state of `inapplicable`. A `pending` resource may also have this state.
-	HealthState *string `json:"health_state" validate:"required"`
-
-	// The URL for this VPN gateway.
-	Href *string `json:"href" validate:"required"`
-
-	// The unique identifier for this VPN gateway.
-	ID *string `json:"id" validate:"required"`
-
-	// The reasons for the current `lifecycle_state` (if any).
-	LifecycleReasons []VPNGatewayLifecycleReason `json:"lifecycle_reasons" validate:"required"`
-
-	// The lifecycle state of the VPN gateway.
-	LifecycleState *string `json:"lifecycle_state" validate:"required"`
-
-	// The members for the VPN gateway.
-	Members []VPNGatewayMember `json:"members" validate:"required"`
-
-	// The name for this VPN gateway. The name is unique across all VPN gateways in the VPC.
-	Name *string `json:"name" validate:"required"`
-
-	// The resource group for this VPN gateway.
-	ResourceGroup *ResourceGroupReference `json:"resource_group" validate:"required"`
-
-	// The resource type.
-	ResourceType *string `json:"resource_type" validate:"required"`
-
-	Subnet *SubnetReference `json:"subnet" validate:"required"`
-
-	// The VPC this VPN gateway resides in.
-	VPC *VPCReference `json:"vpc" validate:"required"`
-
-	// The mode for this VPN gateway.
-	Mode *string `json:"mode" validate:"required"`
-}
-
-// Constants associated with the VPNGatewayPolicyMode.HealthState property.
-// The health of this resource:
-//   - `ok`: No abnormal behavior detected
-//   - `degraded`: Experiencing compromised performance, capacity, or connectivity
-//   - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
-//   - `inapplicable`: The health state does not apply because of the current lifecycle
-//     state. A resource with a lifecycle state of `failed` or `deleting` will have a
-//     health state of `inapplicable`. A `pending` resource may also have this state.
-const (
-	VPNGatewayPolicyModeHealthStateDegradedConst     = "degraded"
-	VPNGatewayPolicyModeHealthStateFaultedConst      = "faulted"
-	VPNGatewayPolicyModeHealthStateInapplicableConst = "inapplicable"
-	VPNGatewayPolicyModeHealthStateOkConst           = "ok"
-)
-
-// Constants associated with the VPNGatewayPolicyMode.LifecycleState property.
-// The lifecycle state of the VPN gateway.
-const (
-	VPNGatewayPolicyModeLifecycleStateDeletingConst  = "deleting"
-	VPNGatewayPolicyModeLifecycleStateFailedConst    = "failed"
-	VPNGatewayPolicyModeLifecycleStatePendingConst   = "pending"
-	VPNGatewayPolicyModeLifecycleStateStableConst    = "stable"
-	VPNGatewayPolicyModeLifecycleStateSuspendedConst = "suspended"
-	VPNGatewayPolicyModeLifecycleStateUpdatingConst  = "updating"
-	VPNGatewayPolicyModeLifecycleStateWaitingConst   = "waiting"
-)
-
-// Constants associated with the VPNGatewayPolicyMode.ResourceType property.
-// The resource type.
-const (
-	VPNGatewayPolicyModeResourceTypeVPNGatewayConst = "vpn_gateway"
-)
-
-// Constants associated with the VPNGatewayPolicyMode.Mode property.
-// The mode for this VPN gateway.
-const (
-	VPNGatewayPolicyModeModePolicyConst = "policy"
-)
-
-func (*VPNGatewayPolicyMode) isaVPNGateway() bool {
-	return true
-}
-
-// UnmarshalVPNGatewayPolicyMode unmarshals an instance of VPNGatewayPolicyMode from the specified map of raw messages.
-func UnmarshalVPNGatewayPolicyMode(m map[string]json.RawMessage, result interface{}) (err error) {
-	obj := new(VPNGatewayPolicyMode)
-	err = core.UnmarshalModel(m, "connections", &obj.Connections, UnmarshalVPNGatewayConnectionReference)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "connections-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalPrimitive(m, "created_at", &obj.CreatedAt)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "created_at-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalPrimitive(m, "crn", &obj.CRN)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "crn-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalModel(m, "health_reasons", &obj.HealthReasons, UnmarshalVPNGatewayHealthReason)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "health_reasons-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalPrimitive(m, "health_state", &obj.HealthState)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "health_state-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalModel(m, "lifecycle_reasons", &obj.LifecycleReasons, UnmarshalVPNGatewayLifecycleReason)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "lifecycle_reasons-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalPrimitive(m, "lifecycle_state", &obj.LifecycleState)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "lifecycle_state-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMember)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupReference)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetReference)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalModel(m, "vpc", &obj.VPC, UnmarshalVPCReference)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "vpc-error", common.GetComponentInfo())
-		return
-	}
-	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
-	if err != nil {
-		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
-		return
-	}
-	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
-	return
-}
-
-// VPNGatewayPrototypeVPNGatewayPolicyModePrototype : VPNGatewayPrototypeVPNGatewayPolicyModePrototype struct
-// This model "extends" VPNGatewayPrototype
-type VPNGatewayPrototypeVPNGatewayPolicyModePrototype struct {
-	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
-	// will be a hyphenated list of randomly-selected words.
-	Name *string `json:"name,omitempty"`
-
-	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
-
+// VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext : VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext struct
+// This model "extends" VPNGatewayMemberPrivateIPPrototype
+type VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext struct {
+	// Identifies a subnet by a unique property.
 	Subnet SubnetIdentityIntf `json:"subnet" validate:"required"`
-
-	// The mode for this VPN gateway.
-	Mode *string `json:"mode" validate:"required"`
 }
 
-// Constants associated with the VPNGatewayPrototypeVPNGatewayPolicyModePrototype.Mode property.
-// The mode for this VPN gateway.
-const (
-	VPNGatewayPrototypeVPNGatewayPolicyModePrototypeModePolicyConst = "policy"
-)
-
-// NewVPNGatewayPrototypeVPNGatewayPolicyModePrototype : Instantiate VPNGatewayPrototypeVPNGatewayPolicyModePrototype (Generic Model Constructor)
-func (*VpcV1) NewVPNGatewayPrototypeVPNGatewayPolicyModePrototype(subnet SubnetIdentityIntf, mode string) (_model *VPNGatewayPrototypeVPNGatewayPolicyModePrototype, err error) {
-	_model = &VPNGatewayPrototypeVPNGatewayPolicyModePrototype{
+// NewVPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext : Instantiate VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext (Generic Model Constructor)
+func (*VpcV1) NewVPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext(subnet SubnetIdentityIntf) (_model *VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext, err error) {
+	_model = &VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext{
 		Subnet: subnet,
-		Mode:   core.StringPtr(mode),
 	}
 	err = core.ValidateStruct(_model, "required parameters")
 	if err != nil {
@@ -159715,13 +161430,85 @@ func (*VpcV1) NewVPNGatewayPrototypeVPNGatewayPolicyModePrototype(subnet SubnetI
 	return
 }
 
-func (*VPNGatewayPrototypeVPNGatewayPolicyModePrototype) isaVPNGatewayPrototype() bool {
+func (*VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext) isaVPNGatewayMemberPrivateIPPrototype() bool {
 	return true
 }
 
-// UnmarshalVPNGatewayPrototypeVPNGatewayPolicyModePrototype unmarshals an instance of VPNGatewayPrototypeVPNGatewayPolicyModePrototype from the specified map of raw messages.
-func UnmarshalVPNGatewayPrototypeVPNGatewayPolicyModePrototype(m map[string]json.RawMessage, result interface{}) (err error) {
-	obj := new(VPNGatewayPrototypeVPNGatewayPolicyModePrototype)
+// UnmarshalVPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext unmarshals an instance of VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext from the specified map of raw messages.
+func UnmarshalVPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayMemberPrivateIPPrototypeReservedIPPrototypeVPNGatewayContext)
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember : VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember struct
+// Models which "extend" this model:
+// - VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype
+// This model "extends" VPNGatewayPrototype
+type VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember struct {
+	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
+	// will be a hyphenated list of randomly-selected words.
+	Name *string `json:"name,omitempty"`
+
+	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
+
+	// The availability mode of the VPN gateway:
+	// - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+	//   provides zone-level redundancy.
+	AvailabilityMode *string `json:"availability_mode" validate:"required"`
+
+	// The members to use for the VPN gateway.
+	Members []VPNGatewayMemberPrototype `json:"members" validate:"required"`
+
+	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
+	// advertise routes with these CIDRs as route destinations.
+	AdvertisedCIDRs []string `json:"advertised_cidrs,omitempty"`
+
+	// The local autonomous system number (ASN) for this VPN gateway and its connections. The ASN values in the
+	// [restricted ASN list](
+	// https://cloud.ibm.com/docs/vpc?topic=vpc-planning-considerations-vpn#dynamic-route-based-considerations) are
+	// reserved and unavailable.
+	LocalAsn *int64 `json:"local_asn,omitempty"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode,omitempty"`
+}
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+//     provides zone-level redundancy.
+const (
+	VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberAvailabilityModeRegionalConst = "regional"
+)
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberModeRouteConst = "route"
+)
+
+func (*VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember) isaVPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember() bool {
+	return true
+}
+
+type VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberIntf interface {
+	VPNGatewayPrototypeIntf
+	isaVPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember() bool
+}
+
+func (*VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember) isaVPNGatewayPrototype() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember unmarshals an instance of VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember from the specified map of raw messages.
+func UnmarshalVPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember)
 	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
@@ -159732,9 +161519,24 @@ func UnmarshalVPNGatewayPrototypeVPNGatewayPolicyModePrototype(m map[string]json
 		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
 		return
 	}
-	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetIdentity)
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
 	if err != nil {
-		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMemberPrototype)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "advertised_cidrs-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
 		return
 	}
 	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
@@ -159746,15 +161548,127 @@ func UnmarshalVPNGatewayPrototypeVPNGatewayPolicyModePrototype(m map[string]json
 	return
 }
 
-// VPNGatewayPrototypeVPNGatewayRouteModePrototype : VPNGatewayPrototypeVPNGatewayRouteModePrototype struct
+// VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember : VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember struct
+// Models which "extend" this model:
+// - VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype
+// - VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype
 // This model "extends" VPNGatewayPrototype
-type VPNGatewayPrototypeVPNGatewayRouteModePrototype struct {
+type VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember struct {
 	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
 	// will be a hyphenated list of randomly-selected words.
 	Name *string `json:"name,omitempty"`
 
 	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
 
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	AvailabilityMode *string `json:"availability_mode,omitempty"`
+
+	// The members to use for the VPN gateway. All members must reside in the same subnet.
+	Members []VPNGatewayMemberPrototype `json:"members" validate:"required"`
+
+	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
+	// advertise routes with these CIDRs as route destinations.
+	AdvertisedCIDRs []string `json:"advertised_cidrs,omitempty"`
+
+	// The local autonomous system number (ASN) for this VPN gateway and its connections. The ASN values in the
+	// [restricted ASN list](
+	// https://cloud.ibm.com/docs/vpc?topic=vpc-planning-considerations-vpn#dynamic-route-based-considerations) are
+	// reserved and unavailable.
+	LocalAsn *int64 `json:"local_asn,omitempty"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode,omitempty"`
+}
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberAvailabilityModeZonalConst = "zonal"
+)
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberModeRouteConst = "route"
+)
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember) isaVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember() bool {
+	return true
+}
+
+type VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberIntf interface {
+	VPNGatewayPrototypeIntf
+	isaVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember() bool
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember) isaVPNGatewayPrototype() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember unmarshals an instance of VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember from the specified map of raw messages.
+func UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMemberPrototype)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "advertised_cidrs-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet : VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet struct
+// Models which "extend" this model:
+// - VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype
+// - VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype
+// This model "extends" VPNGatewayPrototype
+type VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet struct {
+	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
+	// will be a hyphenated list of randomly-selected words.
+	Name *string `json:"name,omitempty"`
+
+	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
+
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	AvailabilityMode *string `json:"availability_mode,omitempty"`
+
+	// Identifies a subnet by a unique property.
 	Subnet SubnetIdentityIntf `json:"subnet" validate:"required"`
 
 	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
@@ -159771,31 +161685,36 @@ type VPNGatewayPrototypeVPNGatewayRouteModePrototype struct {
 	Mode *string `json:"mode,omitempty"`
 }
 
-// Constants associated with the VPNGatewayPrototypeVPNGatewayRouteModePrototype.Mode property.
-// The mode for this VPN gateway.
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
 const (
-	VPNGatewayPrototypeVPNGatewayRouteModePrototypeModeRouteConst = "route"
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetAvailabilityModeZonalConst = "zonal"
 )
 
-// NewVPNGatewayPrototypeVPNGatewayRouteModePrototype : Instantiate VPNGatewayPrototypeVPNGatewayRouteModePrototype (Generic Model Constructor)
-func (*VpcV1) NewVPNGatewayPrototypeVPNGatewayRouteModePrototype(subnet SubnetIdentityIntf) (_model *VPNGatewayPrototypeVPNGatewayRouteModePrototype, err error) {
-	_model = &VPNGatewayPrototypeVPNGatewayRouteModePrototype{
-		Subnet: subnet,
-	}
-	err = core.ValidateStruct(_model, "required parameters")
-	if err != nil {
-		err = core.SDKErrorf(err, "", "model-missing-required", common.GetComponentInfo())
-	}
-	return
-}
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetModeRouteConst = "route"
+)
 
-func (*VPNGatewayPrototypeVPNGatewayRouteModePrototype) isaVPNGatewayPrototype() bool {
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet) isaVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet() bool {
 	return true
 }
 
-// UnmarshalVPNGatewayPrototypeVPNGatewayRouteModePrototype unmarshals an instance of VPNGatewayPrototypeVPNGatewayRouteModePrototype from the specified map of raw messages.
-func UnmarshalVPNGatewayPrototypeVPNGatewayRouteModePrototype(m map[string]json.RawMessage, result interface{}) (err error) {
-	obj := new(VPNGatewayPrototypeVPNGatewayRouteModePrototype)
+type VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetIntf interface {
+	VPNGatewayPrototypeIntf
+	isaVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet() bool
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet) isaVPNGatewayPrototype() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet unmarshals an instance of VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet from the specified map of raw messages.
+func UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet)
 	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
@@ -159804,6 +161723,11 @@ func UnmarshalVPNGatewayPrototypeVPNGatewayRouteModePrototype(m map[string]json.
 	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupIdentity)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
 		return
 	}
 	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetIdentity)
@@ -159830,9 +161754,11 @@ func UnmarshalVPNGatewayPrototypeVPNGatewayRouteModePrototype(m map[string]json.
 	return
 }
 
-// VPNGatewayRouteMode : VPNGatewayRouteMode struct
+// VPNGatewayRegionalAvailabilityMode : VPNGatewayRegionalAvailabilityMode struct
+// Models which "extend" this model:
+// - VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode
 // This model "extends" VPNGateway
-type VPNGatewayRouteMode struct {
+type VPNGatewayRegionalAvailabilityMode struct {
 	// The connections for this VPN gateway.
 	Connections []VPNGatewayConnectionReference `json:"connections" validate:"required"`
 
@@ -159878,23 +161804,28 @@ type VPNGatewayRouteMode struct {
 	// The resource type.
 	ResourceType *string `json:"resource_type" validate:"required"`
 
-	Subnet *SubnetReference `json:"subnet" validate:"required"`
+	Subnet *SubnetReference `json:"subnet,omitempty"`
 
 	// The VPC this VPN gateway resides in.
 	VPC *VPCReference `json:"vpc" validate:"required"`
 
+	// The availability mode of the VPN gateway:
+	// - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+	//   provides zone-level redundancy.
+	AvailabilityMode *string `json:"availability_mode" validate:"required"`
+
 	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
 	// advertise routes with these CIDRs as route destinations.
-	AdvertisedCIDRs []string `json:"advertised_cidrs" validate:"required"`
+	AdvertisedCIDRs []string `json:"advertised_cidrs,omitempty"`
 
 	// The local autonomous system number (ASN) for this VPN gateway and its connections.
-	LocalAsn *int64 `json:"local_asn" validate:"required"`
+	LocalAsn *int64 `json:"local_asn,omitempty"`
 
 	// The mode for this VPN gateway.
-	Mode *string `json:"mode" validate:"required"`
+	Mode *string `json:"mode,omitempty"`
 }
 
-// Constants associated with the VPNGatewayRouteMode.HealthState property.
+// Constants associated with the VPNGatewayRegionalAvailabilityMode.HealthState property.
 // The health of this resource:
 //   - `ok`: No abnormal behavior detected
 //   - `degraded`: Experiencing compromised performance, capacity, or connectivity
@@ -159903,43 +161834,60 @@ type VPNGatewayRouteMode struct {
 //     state. A resource with a lifecycle state of `failed` or `deleting` will have a
 //     health state of `inapplicable`. A `pending` resource may also have this state.
 const (
-	VPNGatewayRouteModeHealthStateDegradedConst     = "degraded"
-	VPNGatewayRouteModeHealthStateFaultedConst      = "faulted"
-	VPNGatewayRouteModeHealthStateInapplicableConst = "inapplicable"
-	VPNGatewayRouteModeHealthStateOkConst           = "ok"
+	VPNGatewayRegionalAvailabilityModeHealthStateDegradedConst     = "degraded"
+	VPNGatewayRegionalAvailabilityModeHealthStateFaultedConst      = "faulted"
+	VPNGatewayRegionalAvailabilityModeHealthStateInapplicableConst = "inapplicable"
+	VPNGatewayRegionalAvailabilityModeHealthStateOkConst           = "ok"
 )
 
-// Constants associated with the VPNGatewayRouteMode.LifecycleState property.
+// Constants associated with the VPNGatewayRegionalAvailabilityMode.LifecycleState property.
 // The lifecycle state of the VPN gateway.
 const (
-	VPNGatewayRouteModeLifecycleStateDeletingConst  = "deleting"
-	VPNGatewayRouteModeLifecycleStateFailedConst    = "failed"
-	VPNGatewayRouteModeLifecycleStatePendingConst   = "pending"
-	VPNGatewayRouteModeLifecycleStateStableConst    = "stable"
-	VPNGatewayRouteModeLifecycleStateSuspendedConst = "suspended"
-	VPNGatewayRouteModeLifecycleStateUpdatingConst  = "updating"
-	VPNGatewayRouteModeLifecycleStateWaitingConst   = "waiting"
+	VPNGatewayRegionalAvailabilityModeLifecycleStateDeletingConst  = "deleting"
+	VPNGatewayRegionalAvailabilityModeLifecycleStateFailedConst    = "failed"
+	VPNGatewayRegionalAvailabilityModeLifecycleStatePendingConst   = "pending"
+	VPNGatewayRegionalAvailabilityModeLifecycleStateStableConst    = "stable"
+	VPNGatewayRegionalAvailabilityModeLifecycleStateSuspendedConst = "suspended"
+	VPNGatewayRegionalAvailabilityModeLifecycleStateUpdatingConst  = "updating"
+	VPNGatewayRegionalAvailabilityModeLifecycleStateWaitingConst   = "waiting"
 )
 
-// Constants associated with the VPNGatewayRouteMode.ResourceType property.
+// Constants associated with the VPNGatewayRegionalAvailabilityMode.ResourceType property.
 // The resource type.
 const (
-	VPNGatewayRouteModeResourceTypeVPNGatewayConst = "vpn_gateway"
+	VPNGatewayRegionalAvailabilityModeResourceTypeVPNGatewayConst = "vpn_gateway"
 )
 
-// Constants associated with the VPNGatewayRouteMode.Mode property.
+// Constants associated with the VPNGatewayRegionalAvailabilityMode.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+//     provides zone-level redundancy.
+const (
+	VPNGatewayRegionalAvailabilityModeAvailabilityModeRegionalConst = "regional"
+)
+
+// Constants associated with the VPNGatewayRegionalAvailabilityMode.Mode property.
 // The mode for this VPN gateway.
 const (
-	VPNGatewayRouteModeModeRouteConst = "route"
+	VPNGatewayRegionalAvailabilityModeModeRouteConst = "route"
 )
 
-func (*VPNGatewayRouteMode) isaVPNGateway() bool {
+func (*VPNGatewayRegionalAvailabilityMode) isaVPNGatewayRegionalAvailabilityMode() bool {
 	return true
 }
 
-// UnmarshalVPNGatewayRouteMode unmarshals an instance of VPNGatewayRouteMode from the specified map of raw messages.
-func UnmarshalVPNGatewayRouteMode(m map[string]json.RawMessage, result interface{}) (err error) {
-	obj := new(VPNGatewayRouteMode)
+type VPNGatewayRegionalAvailabilityModeIntf interface {
+	VPNGatewayIntf
+	isaVPNGatewayRegionalAvailabilityMode() bool
+}
+
+func (*VPNGatewayRegionalAvailabilityMode) isaVPNGateway() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayRegionalAvailabilityMode unmarshals an instance of VPNGatewayRegionalAvailabilityMode from the specified map of raw messages.
+func UnmarshalVPNGatewayRegionalAvailabilityMode(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayRegionalAvailabilityMode)
 	err = core.UnmarshalModel(m, "connections", &obj.Connections, UnmarshalVPNGatewayConnectionReference)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "connections-error", common.GetComponentInfo())
@@ -160013,6 +161961,11 @@ func UnmarshalVPNGatewayRouteMode(m map[string]json.RawMessage, result interface
 	err = core.UnmarshalModel(m, "vpc", &obj.VPC, UnmarshalVPCReference)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "vpc-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
 		return
 	}
 	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
@@ -160073,6 +162026,240 @@ func UnmarshalVPNGatewayServiceConnectionCreatorTransitGatewayReference(m map[st
 	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayZonalAvailabilityMode : VPNGatewayZonalAvailabilityMode struct
+// Models which "extend" this model:
+// - VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode
+// - VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode
+// This model "extends" VPNGateway
+type VPNGatewayZonalAvailabilityMode struct {
+	// The connections for this VPN gateway.
+	Connections []VPNGatewayConnectionReference `json:"connections" validate:"required"`
+
+	// The date and time that this VPN gateway was created.
+	CreatedAt *strfmt.DateTime `json:"created_at" validate:"required"`
+
+	// The CRN for this VPN gateway.
+	CRN *string `json:"crn" validate:"required"`
+
+	// The reasons for the current `health_state` (if any).
+	HealthReasons []VPNGatewayHealthReason `json:"health_reasons" validate:"required"`
+
+	// The health of this resource:
+	// - `ok`: No abnormal behavior detected
+	// - `degraded`: Experiencing compromised performance, capacity, or connectivity
+	// - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
+	// - `inapplicable`: The health state does not apply because of the current lifecycle
+	//    state. A resource with a lifecycle state of `failed` or `deleting` will have a
+	//    health state of `inapplicable`. A `pending` resource may also have this state.
+	HealthState *string `json:"health_state" validate:"required"`
+
+	// The URL for this VPN gateway.
+	Href *string `json:"href" validate:"required"`
+
+	// The unique identifier for this VPN gateway.
+	ID *string `json:"id" validate:"required"`
+
+	// The reasons for the current `lifecycle_state` (if any).
+	LifecycleReasons []VPNGatewayLifecycleReason `json:"lifecycle_reasons" validate:"required"`
+
+	// The lifecycle state of the VPN gateway.
+	LifecycleState *string `json:"lifecycle_state" validate:"required"`
+
+	// The members for the VPN gateway.
+	Members []VPNGatewayMember `json:"members" validate:"required"`
+
+	// The name for this VPN gateway. The name is unique across all VPN gateways in the VPC.
+	Name *string `json:"name" validate:"required"`
+
+	// The resource group for this VPN gateway.
+	ResourceGroup *ResourceGroupReference `json:"resource_group" validate:"required"`
+
+	// The resource type.
+	ResourceType *string `json:"resource_type" validate:"required"`
+
+	// The VPC this VPN gateway resides in.
+	VPC *VPCReference `json:"vpc" validate:"required"`
+
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	AvailabilityMode *string `json:"availability_mode" validate:"required"`
+
+	Subnet *SubnetReference `json:"subnet" validate:"required"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode,omitempty"`
+
+	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
+	// advertise routes with these CIDRs as route destinations.
+	AdvertisedCIDRs []string `json:"advertised_cidrs,omitempty"`
+
+	// The local autonomous system number (ASN) for this VPN gateway and its connections.
+	LocalAsn *int64 `json:"local_asn,omitempty"`
+}
+
+// Constants associated with the VPNGatewayZonalAvailabilityMode.HealthState property.
+// The health of this resource:
+//   - `ok`: No abnormal behavior detected
+//   - `degraded`: Experiencing compromised performance, capacity, or connectivity
+//   - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
+//   - `inapplicable`: The health state does not apply because of the current lifecycle
+//     state. A resource with a lifecycle state of `failed` or `deleting` will have a
+//     health state of `inapplicable`. A `pending` resource may also have this state.
+const (
+	VPNGatewayZonalAvailabilityModeHealthStateDegradedConst     = "degraded"
+	VPNGatewayZonalAvailabilityModeHealthStateFaultedConst      = "faulted"
+	VPNGatewayZonalAvailabilityModeHealthStateInapplicableConst = "inapplicable"
+	VPNGatewayZonalAvailabilityModeHealthStateOkConst           = "ok"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityMode.LifecycleState property.
+// The lifecycle state of the VPN gateway.
+const (
+	VPNGatewayZonalAvailabilityModeLifecycleStateDeletingConst  = "deleting"
+	VPNGatewayZonalAvailabilityModeLifecycleStateFailedConst    = "failed"
+	VPNGatewayZonalAvailabilityModeLifecycleStatePendingConst   = "pending"
+	VPNGatewayZonalAvailabilityModeLifecycleStateStableConst    = "stable"
+	VPNGatewayZonalAvailabilityModeLifecycleStateSuspendedConst = "suspended"
+	VPNGatewayZonalAvailabilityModeLifecycleStateUpdatingConst  = "updating"
+	VPNGatewayZonalAvailabilityModeLifecycleStateWaitingConst   = "waiting"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityMode.ResourceType property.
+// The resource type.
+const (
+	VPNGatewayZonalAvailabilityModeResourceTypeVPNGatewayConst = "vpn_gateway"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityMode.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
+const (
+	VPNGatewayZonalAvailabilityModeAvailabilityModeZonalConst = "zonal"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityMode.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayZonalAvailabilityModeModePolicyConst = "policy"
+)
+
+func (*VPNGatewayZonalAvailabilityMode) isaVPNGatewayZonalAvailabilityMode() bool {
+	return true
+}
+
+type VPNGatewayZonalAvailabilityModeIntf interface {
+	VPNGatewayIntf
+	isaVPNGatewayZonalAvailabilityMode() bool
+}
+
+func (*VPNGatewayZonalAvailabilityMode) isaVPNGateway() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayZonalAvailabilityMode unmarshals an instance of VPNGatewayZonalAvailabilityMode from the specified map of raw messages.
+func UnmarshalVPNGatewayZonalAvailabilityMode(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayZonalAvailabilityMode)
+	err = core.UnmarshalModel(m, "connections", &obj.Connections, UnmarshalVPNGatewayConnectionReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "connections-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "created_at", &obj.CreatedAt)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "created_at-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "crn", &obj.CRN)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "crn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "health_reasons", &obj.HealthReasons, UnmarshalVPNGatewayHealthReason)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "health_reasons-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "health_state", &obj.HealthState)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "health_state-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "lifecycle_reasons", &obj.LifecycleReasons, UnmarshalVPNGatewayLifecycleReason)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "lifecycle_reasons-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "lifecycle_state", &obj.LifecycleState)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "lifecycle_state-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMember)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "vpc", &obj.VPC, UnmarshalVPCReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "vpc-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "advertised_cidrs-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
 		return
 	}
 	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
@@ -173733,8 +175920,13 @@ type VPNGatewayConnectionRouteModeVPNGatewayConnectionDynamicRouteMode struct {
 	StatusReasons []VPNGatewayConnectionStatusReason `json:"status_reasons" validate:"required"`
 
 	// Indicates whether the traffic is distributed between the `up` tunnels of the VPN gateway connection when the VPC
-	// route's next hop is a VPN connection. If `false`, the traffic is only routed through the `up` tunnel with the lower
-	// `public_ip` address.
+	// route's next hop is a VPN connection.
+	//
+	// For a `zonal` VPN gateway, if `false`, the traffic is only routed through the `up` tunnel with the lower `public_ip`
+	// address.
+	//
+	// For a `regional` VPN gateway, if `true`, traffic is distributed across both VPN members (ECMP mode). If `false`,
+	// only the first member of the VPN gateway handles all the traffic (deterministic mode).
 	DistributeTraffic *bool `json:"distribute_traffic" validate:"required"`
 
 	Local *VPNGatewayConnectionDynamicRouteModeLocal `json:"local" validate:"required"`
@@ -173976,8 +176168,13 @@ type VPNGatewayConnectionRouteModeVPNGatewayConnectionStaticRouteMode struct {
 	StatusReasons []VPNGatewayConnectionStatusReason `json:"status_reasons" validate:"required"`
 
 	// Indicates whether the traffic is distributed between the `up` tunnels of the VPN gateway connection when the VPC
-	// route's next hop is a VPN connection. If `false`, the traffic is only routed through the `up` tunnel with the lower
-	// `public_ip` address.
+	// route's next hop is a VPN connection.
+	//
+	// For a `zonal` VPN gateway, if `false`, the traffic is only routed through the `up` tunnel with the lower `public_ip`
+	// address.
+	//
+	// For a `regional` VPN gateway, if `true`, traffic is distributed across both VPN members (ECMP mode). If `false`,
+	// only the first member of the VPN gateway handles all the traffic (deterministic mode).
 	DistributeTraffic *bool `json:"distribute_traffic" validate:"required"`
 
 	Local *VPNGatewayConnectionStaticRouteModeLocal `json:"local" validate:"required"`
@@ -174151,6 +176348,1163 @@ func UnmarshalVPNGatewayConnectionRouteModeVPNGatewayConnectionStaticRouteMode(m
 	err = core.UnmarshalModel(m, "tunnels", &obj.Tunnels, UnmarshalVPNGatewayConnectionStaticRouteModeTunnel)
 	if err != nil {
 		err = core.SDKErrorf(err, "", "tunnels-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype : VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype struct
+// This model "extends" VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember
+type VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype struct {
+	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
+	// will be a hyphenated list of randomly-selected words.
+	Name *string `json:"name,omitempty"`
+
+	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
+
+	// The availability mode of the VPN gateway:
+	// - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+	//   provides zone-level redundancy.
+	AvailabilityMode *string `json:"availability_mode" validate:"required"`
+
+	// The members to use for the VPN gateway.
+	Members []VPNGatewayMemberPrototype `json:"members" validate:"required"`
+
+	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
+	// advertise routes with these CIDRs as route destinations.
+	AdvertisedCIDRs []string `json:"advertised_cidrs,omitempty"`
+
+	// The local autonomous system number (ASN) for this VPN gateway and its connections. The ASN values in the
+	// [restricted ASN list](
+	// https://cloud.ibm.com/docs/vpc?topic=vpc-planning-considerations-vpn#dynamic-route-based-considerations) are
+	// reserved and unavailable.
+	LocalAsn *int64 `json:"local_asn,omitempty"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode,omitempty"`
+}
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+//     provides zone-level redundancy.
+const (
+	VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototypeAvailabilityModeRegionalConst = "regional"
+)
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototypeModeRouteConst = "route"
+)
+
+// NewVPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype : Instantiate VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype (Generic Model Constructor)
+func (*VpcV1) NewVPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype(availabilityMode string, members []VPNGatewayMemberPrototype) (_model *VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype, err error) {
+	_model = &VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype{
+		AvailabilityMode: core.StringPtr(availabilityMode),
+		Members:          members,
+	}
+	err = core.ValidateStruct(_model, "required parameters")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "model-missing-required", common.GetComponentInfo())
+	}
+	return
+}
+
+func (*VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype) isaVPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMember() bool {
+	return true
+}
+
+func (*VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype) isaVPNGatewayPrototype() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype unmarshals an instance of VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype from the specified map of raw messages.
+func UnmarshalVPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayPrototypeVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRegionalAvailabilityModeByMemberVPNGatewayRouteModePrototype)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMemberPrototype)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "advertised_cidrs-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype : VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype struct
+// This model "extends" VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember
+type VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype struct {
+	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
+	// will be a hyphenated list of randomly-selected words.
+	Name *string `json:"name,omitempty"`
+
+	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
+
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	AvailabilityMode *string `json:"availability_mode,omitempty"`
+
+	// The members to use for the VPN gateway. All members must reside in the same subnet.
+	Members []VPNGatewayMemberPrototype `json:"members" validate:"required"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode" validate:"required"`
+}
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototypeAvailabilityModeZonalConst = "zonal"
+)
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototypeModePolicyConst = "policy"
+)
+
+// NewVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype : Instantiate VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype (Generic Model Constructor)
+func (*VpcV1) NewVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype(members []VPNGatewayMemberPrototype, mode string) (_model *VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype, err error) {
+	_model = &VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype{
+		Members: members,
+		Mode:    core.StringPtr(mode),
+	}
+	err = core.ValidateStruct(_model, "required parameters")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "model-missing-required", common.GetComponentInfo())
+	}
+	return
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype) isaVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember() bool {
+	return true
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype) isaVPNGatewayPrototype() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype unmarshals an instance of VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype from the specified map of raw messages.
+func UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayPolicyModePrototype)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMemberPrototype)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype : VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype struct
+// This model "extends" VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember
+type VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype struct {
+	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
+	// will be a hyphenated list of randomly-selected words.
+	Name *string `json:"name,omitempty"`
+
+	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
+
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	AvailabilityMode *string `json:"availability_mode,omitempty"`
+
+	// The members to use for the VPN gateway. All members must reside in the same subnet.
+	Members []VPNGatewayMemberPrototype `json:"members" validate:"required"`
+
+	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
+	// advertise routes with these CIDRs as route destinations.
+	AdvertisedCIDRs []string `json:"advertised_cidrs,omitempty"`
+
+	// The local autonomous system number (ASN) for this VPN gateway and its connections. The ASN values in the
+	// [restricted ASN list](
+	// https://cloud.ibm.com/docs/vpc?topic=vpc-planning-considerations-vpn#dynamic-route-based-considerations) are
+	// reserved and unavailable.
+	LocalAsn *int64 `json:"local_asn,omitempty"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode,omitempty"`
+}
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototypeAvailabilityModeZonalConst = "zonal"
+)
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototypeModeRouteConst = "route"
+)
+
+// NewVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype : Instantiate VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype (Generic Model Constructor)
+func (*VpcV1) NewVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype(members []VPNGatewayMemberPrototype) (_model *VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype, err error) {
+	_model = &VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype{
+		Members: members,
+	}
+	err = core.ValidateStruct(_model, "required parameters")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "model-missing-required", common.GetComponentInfo())
+	}
+	return
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype) isaVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMember() bool {
+	return true
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype) isaVPNGatewayPrototype() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype unmarshals an instance of VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype from the specified map of raw messages.
+func UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeByMemberVPNGatewayZonalAvailabilityModeByMemberVPNGatewayRouteModePrototype)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMemberPrototype)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "advertised_cidrs-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype : VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype struct
+// This model "extends" VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet
+type VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype struct {
+	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
+	// will be a hyphenated list of randomly-selected words.
+	Name *string `json:"name,omitempty"`
+
+	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
+
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	AvailabilityMode *string `json:"availability_mode,omitempty"`
+
+	Subnet SubnetIdentityIntf `json:"subnet" validate:"required"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode" validate:"required"`
+}
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototypeAvailabilityModeZonalConst = "zonal"
+)
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototypeModePolicyConst = "policy"
+)
+
+// NewVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype : Instantiate VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype (Generic Model Constructor)
+func (*VpcV1) NewVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype(subnet SubnetIdentityIntf, mode string) (_model *VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype, err error) {
+	_model = &VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype{
+		Subnet: subnet,
+		Mode:   core.StringPtr(mode),
+	}
+	err = core.ValidateStruct(_model, "required parameters")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "model-missing-required", common.GetComponentInfo())
+	}
+	return
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype) isaVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet() bool {
+	return true
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype) isaVPNGatewayPrototype() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype unmarshals an instance of VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype from the specified map of raw messages.
+func UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayPolicyModePrototype)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype : VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype struct
+// This model "extends" VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet
+type VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype struct {
+	// The name for this VPN gateway. The name must not be used by another VPN gateway in the VPC. If unspecified, the name
+	// will be a hyphenated list of randomly-selected words.
+	Name *string `json:"name,omitempty"`
+
+	ResourceGroup ResourceGroupIdentityIntf `json:"resource_group,omitempty"`
+
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	AvailabilityMode *string `json:"availability_mode,omitempty"`
+
+	Subnet SubnetIdentityIntf `json:"subnet" validate:"required"`
+
+	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
+	// advertise routes with these CIDRs as route destinations.
+	AdvertisedCIDRs []string `json:"advertised_cidrs,omitempty"`
+
+	// The local autonomous system number (ASN) for this VPN gateway and its connections. The ASN values in the
+	// [restricted ASN list](
+	// https://cloud.ibm.com/docs/vpc?topic=vpc-planning-considerations-vpn#dynamic-route-based-considerations) are
+	// reserved and unavailable.
+	LocalAsn *int64 `json:"local_asn,omitempty"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode,omitempty"`
+}
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototypeAvailabilityModeZonalConst = "zonal"
+)
+
+// Constants associated with the VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototypeModeRouteConst = "route"
+)
+
+// NewVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype : Instantiate VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype (Generic Model Constructor)
+func (*VpcV1) NewVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype(subnet SubnetIdentityIntf) (_model *VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype, err error) {
+	_model = &VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype{
+		Subnet: subnet,
+	}
+	err = core.ValidateStruct(_model, "required parameters")
+	if err != nil {
+		err = core.SDKErrorf(err, "", "model-missing-required", common.GetComponentInfo())
+	}
+	return
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype) isaVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnet() bool {
+	return true
+}
+
+func (*VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype) isaVPNGatewayPrototype() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype unmarshals an instance of VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype from the specified map of raw messages.
+func UnmarshalVPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayPrototypeVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayZonalAvailabilityModeBySubnetVPNGatewayRouteModePrototype)
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetIdentity)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "advertised_cidrs-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode : VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode struct
+// This model "extends" VPNGatewayRegionalAvailabilityMode
+type VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode struct {
+	// The connections for this VPN gateway.
+	Connections []VPNGatewayConnectionReference `json:"connections" validate:"required"`
+
+	// The date and time that this VPN gateway was created.
+	CreatedAt *strfmt.DateTime `json:"created_at" validate:"required"`
+
+	// The CRN for this VPN gateway.
+	CRN *string `json:"crn" validate:"required"`
+
+	// The reasons for the current `health_state` (if any).
+	HealthReasons []VPNGatewayHealthReason `json:"health_reasons" validate:"required"`
+
+	// The health of this resource:
+	// - `ok`: No abnormal behavior detected
+	// - `degraded`: Experiencing compromised performance, capacity, or connectivity
+	// - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
+	// - `inapplicable`: The health state does not apply because of the current lifecycle
+	//    state. A resource with a lifecycle state of `failed` or `deleting` will have a
+	//    health state of `inapplicable`. A `pending` resource may also have this state.
+	HealthState *string `json:"health_state" validate:"required"`
+
+	// The URL for this VPN gateway.
+	Href *string `json:"href" validate:"required"`
+
+	// The unique identifier for this VPN gateway.
+	ID *string `json:"id" validate:"required"`
+
+	// The reasons for the current `lifecycle_state` (if any).
+	LifecycleReasons []VPNGatewayLifecycleReason `json:"lifecycle_reasons" validate:"required"`
+
+	// The lifecycle state of the VPN gateway.
+	LifecycleState *string `json:"lifecycle_state" validate:"required"`
+
+	// The members for the VPN gateway.
+	Members []VPNGatewayMember `json:"members" validate:"required"`
+
+	// The name for this VPN gateway. The name is unique across all VPN gateways in the VPC.
+	Name *string `json:"name" validate:"required"`
+
+	// The resource group for this VPN gateway.
+	ResourceGroup *ResourceGroupReference `json:"resource_group" validate:"required"`
+
+	// The resource type.
+	ResourceType *string `json:"resource_type" validate:"required"`
+
+	Subnet *SubnetReference `json:"subnet,omitempty"`
+
+	// The VPC this VPN gateway resides in.
+	VPC *VPCReference `json:"vpc" validate:"required"`
+
+	// The availability mode of the VPN gateway:
+	// - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+	//   provides zone-level redundancy.
+	AvailabilityMode *string `json:"availability_mode" validate:"required"`
+
+	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
+	// advertise routes with these CIDRs as route destinations.
+	AdvertisedCIDRs []string `json:"advertised_cidrs" validate:"required"`
+
+	// The local autonomous system number (ASN) for this VPN gateway and its connections.
+	LocalAsn *int64 `json:"local_asn" validate:"required"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode" validate:"required"`
+}
+
+// Constants associated with the VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode.HealthState property.
+// The health of this resource:
+//   - `ok`: No abnormal behavior detected
+//   - `degraded`: Experiencing compromised performance, capacity, or connectivity
+//   - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
+//   - `inapplicable`: The health state does not apply because of the current lifecycle
+//     state. A resource with a lifecycle state of `failed` or `deleting` will have a
+//     health state of `inapplicable`. A `pending` resource may also have this state.
+const (
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeHealthStateDegradedConst     = "degraded"
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeHealthStateFaultedConst      = "faulted"
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeHealthStateInapplicableConst = "inapplicable"
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeHealthStateOkConst           = "ok"
+)
+
+// Constants associated with the VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode.LifecycleState property.
+// The lifecycle state of the VPN gateway.
+const (
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeLifecycleStateDeletingConst  = "deleting"
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeLifecycleStateFailedConst    = "failed"
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeLifecycleStatePendingConst   = "pending"
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeLifecycleStateStableConst    = "stable"
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeLifecycleStateSuspendedConst = "suspended"
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeLifecycleStateUpdatingConst  = "updating"
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeLifecycleStateWaitingConst   = "waiting"
+)
+
+// Constants associated with the VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode.ResourceType property.
+// The resource type.
+const (
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeResourceTypeVPNGatewayConst = "vpn_gateway"
+)
+
+// Constants associated with the VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `regional`: The VPN gateway is deployed across multiple zones in the region. This mode
+//     provides zone-level redundancy.
+const (
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeAvailabilityModeRegionalConst = "regional"
+)
+
+// Constants associated with the VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayRegionalAvailabilityModeVPNGatewayRouteModeModeRouteConst = "route"
+)
+
+func (*VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode) isaVPNGatewayRegionalAvailabilityMode() bool {
+	return true
+}
+
+func (*VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode) isaVPNGateway() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode unmarshals an instance of VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode from the specified map of raw messages.
+func UnmarshalVPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayRegionalAvailabilityModeVPNGatewayRouteMode)
+	err = core.UnmarshalModel(m, "connections", &obj.Connections, UnmarshalVPNGatewayConnectionReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "connections-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "created_at", &obj.CreatedAt)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "created_at-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "crn", &obj.CRN)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "crn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "health_reasons", &obj.HealthReasons, UnmarshalVPNGatewayHealthReason)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "health_reasons-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "health_state", &obj.HealthState)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "health_state-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "lifecycle_reasons", &obj.LifecycleReasons, UnmarshalVPNGatewayLifecycleReason)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "lifecycle_reasons-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "lifecycle_state", &obj.LifecycleState)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "lifecycle_state-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMember)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "vpc", &obj.VPC, UnmarshalVPCReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "vpc-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "advertised_cidrs-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode : VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode struct
+// This model "extends" VPNGatewayZonalAvailabilityMode
+type VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode struct {
+	// The connections for this VPN gateway.
+	Connections []VPNGatewayConnectionReference `json:"connections" validate:"required"`
+
+	// The date and time that this VPN gateway was created.
+	CreatedAt *strfmt.DateTime `json:"created_at" validate:"required"`
+
+	// The CRN for this VPN gateway.
+	CRN *string `json:"crn" validate:"required"`
+
+	// The reasons for the current `health_state` (if any).
+	HealthReasons []VPNGatewayHealthReason `json:"health_reasons" validate:"required"`
+
+	// The health of this resource:
+	// - `ok`: No abnormal behavior detected
+	// - `degraded`: Experiencing compromised performance, capacity, or connectivity
+	// - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
+	// - `inapplicable`: The health state does not apply because of the current lifecycle
+	//    state. A resource with a lifecycle state of `failed` or `deleting` will have a
+	//    health state of `inapplicable`. A `pending` resource may also have this state.
+	HealthState *string `json:"health_state" validate:"required"`
+
+	// The URL for this VPN gateway.
+	Href *string `json:"href" validate:"required"`
+
+	// The unique identifier for this VPN gateway.
+	ID *string `json:"id" validate:"required"`
+
+	// The reasons for the current `lifecycle_state` (if any).
+	LifecycleReasons []VPNGatewayLifecycleReason `json:"lifecycle_reasons" validate:"required"`
+
+	// The lifecycle state of the VPN gateway.
+	LifecycleState *string `json:"lifecycle_state" validate:"required"`
+
+	// The members for the VPN gateway.
+	Members []VPNGatewayMember `json:"members" validate:"required"`
+
+	// The name for this VPN gateway. The name is unique across all VPN gateways in the VPC.
+	Name *string `json:"name" validate:"required"`
+
+	// The resource group for this VPN gateway.
+	ResourceGroup *ResourceGroupReference `json:"resource_group" validate:"required"`
+
+	// The resource type.
+	ResourceType *string `json:"resource_type" validate:"required"`
+
+	// The VPC this VPN gateway resides in.
+	VPC *VPCReference `json:"vpc" validate:"required"`
+
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	AvailabilityMode *string `json:"availability_mode" validate:"required"`
+
+	Subnet *SubnetReference `json:"subnet" validate:"required"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode" validate:"required"`
+}
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode.HealthState property.
+// The health of this resource:
+//   - `ok`: No abnormal behavior detected
+//   - `degraded`: Experiencing compromised performance, capacity, or connectivity
+//   - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
+//   - `inapplicable`: The health state does not apply because of the current lifecycle
+//     state. A resource with a lifecycle state of `failed` or `deleting` will have a
+//     health state of `inapplicable`. A `pending` resource may also have this state.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeHealthStateDegradedConst     = "degraded"
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeHealthStateFaultedConst      = "faulted"
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeHealthStateInapplicableConst = "inapplicable"
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeHealthStateOkConst           = "ok"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode.LifecycleState property.
+// The lifecycle state of the VPN gateway.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeLifecycleStateDeletingConst  = "deleting"
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeLifecycleStateFailedConst    = "failed"
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeLifecycleStatePendingConst   = "pending"
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeLifecycleStateStableConst    = "stable"
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeLifecycleStateSuspendedConst = "suspended"
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeLifecycleStateUpdatingConst  = "updating"
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeLifecycleStateWaitingConst   = "waiting"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode.ResourceType property.
+// The resource type.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeResourceTypeVPNGatewayConst = "vpn_gateway"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeAvailabilityModeZonalConst = "zonal"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayPolicyModeModePolicyConst = "policy"
+)
+
+func (*VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode) isaVPNGatewayZonalAvailabilityMode() bool {
+	return true
+}
+
+func (*VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode) isaVPNGateway() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode unmarshals an instance of VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode from the specified map of raw messages.
+func UnmarshalVPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayZonalAvailabilityModeVPNGatewayPolicyMode)
+	err = core.UnmarshalModel(m, "connections", &obj.Connections, UnmarshalVPNGatewayConnectionReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "connections-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "created_at", &obj.CreatedAt)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "created_at-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "crn", &obj.CRN)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "crn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "health_reasons", &obj.HealthReasons, UnmarshalVPNGatewayHealthReason)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "health_reasons-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "health_state", &obj.HealthState)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "health_state-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "lifecycle_reasons", &obj.LifecycleReasons, UnmarshalVPNGatewayLifecycleReason)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "lifecycle_reasons-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "lifecycle_state", &obj.LifecycleState)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "lifecycle_state-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMember)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "vpc", &obj.VPC, UnmarshalVPCReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "vpc-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
+		return
+	}
+	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
+	return
+}
+
+// VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode : VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode struct
+// This model "extends" VPNGatewayZonalAvailabilityMode
+type VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode struct {
+	// The connections for this VPN gateway.
+	Connections []VPNGatewayConnectionReference `json:"connections" validate:"required"`
+
+	// The date and time that this VPN gateway was created.
+	CreatedAt *strfmt.DateTime `json:"created_at" validate:"required"`
+
+	// The CRN for this VPN gateway.
+	CRN *string `json:"crn" validate:"required"`
+
+	// The reasons for the current `health_state` (if any).
+	HealthReasons []VPNGatewayHealthReason `json:"health_reasons" validate:"required"`
+
+	// The health of this resource:
+	// - `ok`: No abnormal behavior detected
+	// - `degraded`: Experiencing compromised performance, capacity, or connectivity
+	// - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
+	// - `inapplicable`: The health state does not apply because of the current lifecycle
+	//    state. A resource with a lifecycle state of `failed` or `deleting` will have a
+	//    health state of `inapplicable`. A `pending` resource may also have this state.
+	HealthState *string `json:"health_state" validate:"required"`
+
+	// The URL for this VPN gateway.
+	Href *string `json:"href" validate:"required"`
+
+	// The unique identifier for this VPN gateway.
+	ID *string `json:"id" validate:"required"`
+
+	// The reasons for the current `lifecycle_state` (if any).
+	LifecycleReasons []VPNGatewayLifecycleReason `json:"lifecycle_reasons" validate:"required"`
+
+	// The lifecycle state of the VPN gateway.
+	LifecycleState *string `json:"lifecycle_state" validate:"required"`
+
+	// The members for the VPN gateway.
+	Members []VPNGatewayMember `json:"members" validate:"required"`
+
+	// The name for this VPN gateway. The name is unique across all VPN gateways in the VPC.
+	Name *string `json:"name" validate:"required"`
+
+	// The resource group for this VPN gateway.
+	ResourceGroup *ResourceGroupReference `json:"resource_group" validate:"required"`
+
+	// The resource type.
+	ResourceType *string `json:"resource_type" validate:"required"`
+
+	// The VPC this VPN gateway resides in.
+	VPC *VPCReference `json:"vpc" validate:"required"`
+
+	// The availability mode of the VPN gateway:
+	// - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+	//   limited to that zone.
+	AvailabilityMode *string `json:"availability_mode" validate:"required"`
+
+	Subnet *SubnetReference `json:"subnet" validate:"required"`
+
+	// The static CIDRs advertised through any enabled routing protocol (for example, BGP). The routing protocol will
+	// advertise routes with these CIDRs as route destinations.
+	AdvertisedCIDRs []string `json:"advertised_cidrs" validate:"required"`
+
+	// The local autonomous system number (ASN) for this VPN gateway and its connections.
+	LocalAsn *int64 `json:"local_asn" validate:"required"`
+
+	// The mode for this VPN gateway.
+	Mode *string `json:"mode" validate:"required"`
+}
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode.HealthState property.
+// The health of this resource:
+//   - `ok`: No abnormal behavior detected
+//   - `degraded`: Experiencing compromised performance, capacity, or connectivity
+//   - `faulted`: Completely unreachable, inoperative, or otherwise entirely incapacitated
+//   - `inapplicable`: The health state does not apply because of the current lifecycle
+//     state. A resource with a lifecycle state of `failed` or `deleting` will have a
+//     health state of `inapplicable`. A `pending` resource may also have this state.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeHealthStateDegradedConst     = "degraded"
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeHealthStateFaultedConst      = "faulted"
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeHealthStateInapplicableConst = "inapplicable"
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeHealthStateOkConst           = "ok"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode.LifecycleState property.
+// The lifecycle state of the VPN gateway.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeLifecycleStateDeletingConst  = "deleting"
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeLifecycleStateFailedConst    = "failed"
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeLifecycleStatePendingConst   = "pending"
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeLifecycleStateStableConst    = "stable"
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeLifecycleStateSuspendedConst = "suspended"
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeLifecycleStateUpdatingConst  = "updating"
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeLifecycleStateWaitingConst   = "waiting"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode.ResourceType property.
+// The resource type.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeResourceTypeVPNGatewayConst = "vpn_gateway"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode.AvailabilityMode property.
+// The availability mode of the VPN gateway:
+//   - `zonal`: The VPN gateway is deployed in a single zone in the region. Availability is
+//     limited to that zone.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeAvailabilityModeZonalConst = "zonal"
+)
+
+// Constants associated with the VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode.Mode property.
+// The mode for this VPN gateway.
+const (
+	VPNGatewayZonalAvailabilityModeVPNGatewayRouteModeModeRouteConst = "route"
+)
+
+func (*VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode) isaVPNGatewayZonalAvailabilityMode() bool {
+	return true
+}
+
+func (*VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode) isaVPNGateway() bool {
+	return true
+}
+
+// UnmarshalVPNGatewayZonalAvailabilityModeVPNGatewayRouteMode unmarshals an instance of VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode from the specified map of raw messages.
+func UnmarshalVPNGatewayZonalAvailabilityModeVPNGatewayRouteMode(m map[string]json.RawMessage, result interface{}) (err error) {
+	obj := new(VPNGatewayZonalAvailabilityModeVPNGatewayRouteMode)
+	err = core.UnmarshalModel(m, "connections", &obj.Connections, UnmarshalVPNGatewayConnectionReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "connections-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "created_at", &obj.CreatedAt)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "created_at-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "crn", &obj.CRN)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "crn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "health_reasons", &obj.HealthReasons, UnmarshalVPNGatewayHealthReason)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "health_reasons-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "health_state", &obj.HealthState)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "health_state-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "href", &obj.Href)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "href-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "id", &obj.ID)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "id-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "lifecycle_reasons", &obj.LifecycleReasons, UnmarshalVPNGatewayLifecycleReason)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "lifecycle_reasons-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "lifecycle_state", &obj.LifecycleState)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "lifecycle_state-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "members", &obj.Members, UnmarshalVPNGatewayMember)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "members-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "name", &obj.Name)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "name-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "resource_group", &obj.ResourceGroup, UnmarshalResourceGroupReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_group-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "resource_type", &obj.ResourceType)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "resource_type-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "vpc", &obj.VPC, UnmarshalVPCReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "vpc-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "availability_mode", &obj.AvailabilityMode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "availability_mode-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalModel(m, "subnet", &obj.Subnet, UnmarshalSubnetReference)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "subnet-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "advertised_cidrs", &obj.AdvertisedCIDRs)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "advertised_cidrs-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "local_asn", &obj.LocalAsn)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "local_asn-error", common.GetComponentInfo())
+		return
+	}
+	err = core.UnmarshalPrimitive(m, "mode", &obj.Mode)
+	if err != nil {
+		err = core.SDKErrorf(err, "", "mode-error", common.GetComponentInfo())
 		return
 	}
 	reflect.ValueOf(result).Elem().Set(reflect.ValueOf(obj))
@@ -174720,7 +178074,8 @@ func (pager *BackupPoliciesPager) GetNextWithContext(ctx context.Context) (page 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListBackupPoliciesWithContext(ctx, pager.options)
+	var result *BackupPolicyCollection
+	result, _, err = pager.client.ListBackupPoliciesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -174812,7 +178167,8 @@ func (pager *BackupPolicyJobsPager) GetNextWithContext(ctx context.Context) (pag
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListBackupPolicyJobsWithContext(ctx, pager.options)
+	var result *BackupPolicyJobCollection
+	result, _, err = pager.client.ListBackupPolicyJobsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -174904,7 +178260,8 @@ func (pager *BareMetalServerCapacitiesPager) GetNextWithContext(ctx context.Cont
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListBareMetalServerCapacitiesWithContext(ctx, pager.options)
+	var result *BareMetalServerCapacityCollection
+	result, _, err = pager.client.ListBareMetalServerCapacitiesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -174996,7 +178353,8 @@ func (pager *BareMetalServerProfilesPager) GetNextWithContext(ctx context.Contex
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListBareMetalServerProfilesWithContext(ctx, pager.options)
+	var result *BareMetalServerProfileCollection
+	result, _, err = pager.client.ListBareMetalServerProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175088,7 +178446,8 @@ func (pager *BareMetalServersPager) GetNextWithContext(ctx context.Context) (pag
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListBareMetalServersWithContext(ctx, pager.options)
+	var result *BareMetalServerCollection
+	result, _, err = pager.client.ListBareMetalServersWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175180,7 +178539,8 @@ func (pager *BareMetalServerNetworkAttachmentsPager) GetNextWithContext(ctx cont
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListBareMetalServerNetworkAttachmentsWithContext(ctx, pager.options)
+	var result *BareMetalServerNetworkAttachmentCollection
+	result, _, err = pager.client.ListBareMetalServerNetworkAttachmentsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175272,7 +178632,8 @@ func (pager *BareMetalServerNetworkInterfacesPager) GetNextWithContext(ctx conte
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListBareMetalServerNetworkInterfacesWithContext(ctx, pager.options)
+	var result *BareMetalServerNetworkInterfaceCollection
+	result, _, err = pager.client.ListBareMetalServerNetworkInterfacesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175364,7 +178725,8 @@ func (pager *ClusterNetworkProfilesPager) GetNextWithContext(ctx context.Context
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListClusterNetworkProfilesWithContext(ctx, pager.options)
+	var result *ClusterNetworkProfileCollection
+	result, _, err = pager.client.ListClusterNetworkProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175456,7 +178818,8 @@ func (pager *ClusterNetworksPager) GetNextWithContext(ctx context.Context) (page
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListClusterNetworksWithContext(ctx, pager.options)
+	var result *ClusterNetworkCollection
+	result, _, err = pager.client.ListClusterNetworksWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175548,7 +178911,8 @@ func (pager *ClusterNetworkInterfacesPager) GetNextWithContext(ctx context.Conte
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListClusterNetworkInterfacesWithContext(ctx, pager.options)
+	var result *ClusterNetworkInterfaceCollection
+	result, _, err = pager.client.ListClusterNetworkInterfacesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175640,7 +179004,8 @@ func (pager *ClusterNetworkSubnetsPager) GetNextWithContext(ctx context.Context)
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListClusterNetworkSubnetsWithContext(ctx, pager.options)
+	var result *ClusterNetworkSubnetCollection
+	result, _, err = pager.client.ListClusterNetworkSubnetsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175732,7 +179097,8 @@ func (pager *ClusterNetworkSubnetReservedIpsPager) GetNextWithContext(ctx contex
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListClusterNetworkSubnetReservedIpsWithContext(ctx, pager.options)
+	var result *ClusterNetworkSubnetReservedIPCollection
+	result, _, err = pager.client.ListClusterNetworkSubnetReservedIpsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175824,7 +179190,8 @@ func (pager *DedicatedHostGroupsPager) GetNextWithContext(ctx context.Context) (
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListDedicatedHostGroupsWithContext(ctx, pager.options)
+	var result *DedicatedHostGroupCollection
+	result, _, err = pager.client.ListDedicatedHostGroupsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -175916,7 +179283,8 @@ func (pager *DedicatedHostProfilesPager) GetNextWithContext(ctx context.Context)
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListDedicatedHostProfilesWithContext(ctx, pager.options)
+	var result *DedicatedHostProfileCollection
+	result, _, err = pager.client.ListDedicatedHostProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176008,7 +179376,8 @@ func (pager *DedicatedHostsPager) GetNextWithContext(ctx context.Context) (page 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListDedicatedHostsWithContext(ctx, pager.options)
+	var result *DedicatedHostCollection
+	result, _, err = pager.client.ListDedicatedHostsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176100,7 +179469,8 @@ func (pager *EndpointGatewaysPager) GetNextWithContext(ctx context.Context) (pag
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListEndpointGatewaysWithContext(ctx, pager.options)
+	var result *EndpointGatewayCollection
+	result, _, err = pager.client.ListEndpointGatewaysWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176192,7 +179562,8 @@ func (pager *EndpointGatewayIpsPager) GetNextWithContext(ctx context.Context) (p
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListEndpointGatewayIpsWithContext(ctx, pager.options)
+	var result *ReservedIPCollectionEndpointGatewayContext
+	result, _, err = pager.client.ListEndpointGatewayIpsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176284,7 +179655,8 @@ func (pager *EndpointGatewayResourceBindingsPager) GetNextWithContext(ctx contex
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListEndpointGatewayResourceBindingsWithContext(ctx, pager.options)
+	var result *EndpointGatewayResourceBindingCollection
+	result, _, err = pager.client.ListEndpointGatewayResourceBindingsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176376,7 +179748,8 @@ func (pager *FloatingIpsPager) GetNextWithContext(ctx context.Context) (page []F
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListFloatingIpsWithContext(ctx, pager.options)
+	var result *FloatingIPCollection
+	result, _, err = pager.client.ListFloatingIpsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176468,7 +179841,8 @@ func (pager *FlowLogCollectorsPager) GetNextWithContext(ctx context.Context) (pa
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListFlowLogCollectorsWithContext(ctx, pager.options)
+	var result *FlowLogCollectorCollection
+	result, _, err = pager.client.ListFlowLogCollectorsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176560,7 +179934,8 @@ func (pager *ImagesPager) GetNextWithContext(ctx context.Context) (page []Image,
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListImagesWithContext(ctx, pager.options)
+	var result *ImageCollection
+	result, _, err = pager.client.ListImagesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176652,7 +180027,8 @@ func (pager *ImageBareMetalServerProfilesPager) GetNextWithContext(ctx context.C
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListImageBareMetalServerProfilesWithContext(ctx, pager.options)
+	var result *ImageBareMetalServerProfileCollection
+	result, _, err = pager.client.ListImageBareMetalServerProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176744,7 +180120,8 @@ func (pager *ImageInstanceProfilesPager) GetNextWithContext(ctx context.Context)
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListImageInstanceProfilesWithContext(ctx, pager.options)
+	var result *ImageInstanceProfileCollection
+	result, _, err = pager.client.ListImageInstanceProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176836,7 +180213,8 @@ func (pager *OperatingSystemsPager) GetNextWithContext(ctx context.Context) (pag
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListOperatingSystemsWithContext(ctx, pager.options)
+	var result *OperatingSystemCollection
+	result, _, err = pager.client.ListOperatingSystemsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -176928,7 +180306,8 @@ func (pager *InstanceGroupsPager) GetNextWithContext(ctx context.Context) (page 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListInstanceGroupsWithContext(ctx, pager.options)
+	var result *InstanceGroupCollection
+	result, _, err = pager.client.ListInstanceGroupsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177020,7 +180399,8 @@ func (pager *InstanceGroupManagersPager) GetNextWithContext(ctx context.Context)
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListInstanceGroupManagersWithContext(ctx, pager.options)
+	var result *InstanceGroupManagerCollection
+	result, _, err = pager.client.ListInstanceGroupManagersWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177112,7 +180492,8 @@ func (pager *InstanceGroupManagerActionsPager) GetNextWithContext(ctx context.Co
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListInstanceGroupManagerActionsWithContext(ctx, pager.options)
+	var result *InstanceGroupManagerActionsCollection
+	result, _, err = pager.client.ListInstanceGroupManagerActionsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177204,7 +180585,8 @@ func (pager *InstanceGroupManagerPoliciesPager) GetNextWithContext(ctx context.C
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListInstanceGroupManagerPoliciesWithContext(ctx, pager.options)
+	var result *InstanceGroupManagerPolicyCollection
+	result, _, err = pager.client.ListInstanceGroupManagerPoliciesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177296,7 +180678,8 @@ func (pager *InstanceGroupMembershipsPager) GetNextWithContext(ctx context.Conte
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListInstanceGroupMembershipsWithContext(ctx, pager.options)
+	var result *InstanceGroupMembershipCollection
+	result, _, err = pager.client.ListInstanceGroupMembershipsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177388,7 +180771,8 @@ func (pager *InstanceProfilesPager) GetNextWithContext(ctx context.Context) (pag
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListInstanceProfilesWithContext(ctx, pager.options)
+	var result *InstanceProfileCollection
+	result, _, err = pager.client.ListInstanceProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177480,7 +180864,8 @@ func (pager *InstancesPager) GetNextWithContext(ctx context.Context) (page []Ins
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListInstancesWithContext(ctx, pager.options)
+	var result *InstanceCollection
+	result, _, err = pager.client.ListInstancesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177572,7 +180957,8 @@ func (pager *InstanceClusterNetworkAttachmentsPager) GetNextWithContext(ctx cont
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListInstanceClusterNetworkAttachmentsWithContext(ctx, pager.options)
+	var result *InstanceClusterNetworkAttachmentCollection
+	result, _, err = pager.client.ListInstanceClusterNetworkAttachmentsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177664,7 +181050,8 @@ func (pager *InstanceNetworkInterfaceIpsPager) GetNextWithContext(ctx context.Co
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListInstanceNetworkInterfaceIpsWithContext(ctx, pager.options)
+	var result *ReservedIPCollectionInstanceNetworkInterfaceContext
+	result, _, err = pager.client.ListInstanceNetworkInterfaceIpsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177756,7 +181143,8 @@ func (pager *KeysPager) GetNextWithContext(ctx context.Context) (page []Key, err
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListKeysWithContext(ctx, pager.options)
+	var result *KeyCollection
+	result, _, err = pager.client.ListKeysWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177848,7 +181236,8 @@ func (pager *LoadBalancerProfilesPager) GetNextWithContext(ctx context.Context) 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListLoadBalancerProfilesWithContext(ctx, pager.options)
+	var result *LoadBalancerProfileCollection
+	result, _, err = pager.client.ListLoadBalancerProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -177940,7 +181329,8 @@ func (pager *LoadBalancersPager) GetNextWithContext(ctx context.Context) (page [
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListLoadBalancersWithContext(ctx, pager.options)
+	var result *LoadBalancerCollection
+	result, _, err = pager.client.ListLoadBalancersWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178032,7 +181422,8 @@ func (pager *NetworkAclsPager) GetNextWithContext(ctx context.Context) (page []N
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListNetworkAclsWithContext(ctx, pager.options)
+	var result *NetworkACLCollection
+	result, _, err = pager.client.ListNetworkAclsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178124,7 +181515,8 @@ func (pager *NetworkACLRulesPager) GetNextWithContext(ctx context.Context) (page
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListNetworkACLRulesWithContext(ctx, pager.options)
+	var result *NetworkACLRuleCollection
+	result, _, err = pager.client.ListNetworkACLRulesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178216,7 +181608,8 @@ func (pager *PlacementGroupsPager) GetNextWithContext(ctx context.Context) (page
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListPlacementGroupsWithContext(ctx, pager.options)
+	var result *PlacementGroupCollection
+	result, _, err = pager.client.ListPlacementGroupsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178308,7 +181701,8 @@ func (pager *PrivatePathServiceGatewaysPager) GetNextWithContext(ctx context.Con
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListPrivatePathServiceGatewaysWithContext(ctx, pager.options)
+	var result *PrivatePathServiceGatewayCollection
+	result, _, err = pager.client.ListPrivatePathServiceGatewaysWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178400,7 +181794,8 @@ func (pager *PrivatePathServiceGatewayAccountPoliciesPager) GetNextWithContext(c
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListPrivatePathServiceGatewayAccountPoliciesWithContext(ctx, pager.options)
+	var result *PrivatePathServiceGatewayAccountPolicyCollection
+	result, _, err = pager.client.ListPrivatePathServiceGatewayAccountPoliciesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178492,7 +181887,8 @@ func (pager *PrivatePathServiceGatewayEndpointGatewayBindingsPager) GetNextWithC
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListPrivatePathServiceGatewayEndpointGatewayBindingsWithContext(ctx, pager.options)
+	var result *PrivatePathServiceGatewayEndpointGatewayBindingCollection
+	result, _, err = pager.client.ListPrivatePathServiceGatewayEndpointGatewayBindingsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178584,7 +181980,8 @@ func (pager *PublicAddressRangesPager) GetNextWithContext(ctx context.Context) (
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListPublicAddressRangesWithContext(ctx, pager.options)
+	var result *PublicAddressRangeCollection
+	result, _, err = pager.client.ListPublicAddressRangesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178676,7 +182073,8 @@ func (pager *PublicGatewaysPager) GetNextWithContext(ctx context.Context) (page 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListPublicGatewaysWithContext(ctx, pager.options)
+	var result *PublicGatewayCollection
+	result, _, err = pager.client.ListPublicGatewaysWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178768,7 +182166,8 @@ func (pager *ReservationsPager) GetNextWithContext(ctx context.Context) (page []
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListReservationsWithContext(ctx, pager.options)
+	var result *ReservationCollection
+	result, _, err = pager.client.ListReservationsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178860,7 +182259,8 @@ func (pager *SecurityGroupsPager) GetNextWithContext(ctx context.Context) (page 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListSecurityGroupsWithContext(ctx, pager.options)
+	var result *SecurityGroupCollection
+	result, _, err = pager.client.ListSecurityGroupsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -178952,7 +182352,8 @@ func (pager *SecurityGroupTargetsPager) GetNextWithContext(ctx context.Context) 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListSecurityGroupTargetsWithContext(ctx, pager.options)
+	var result *SecurityGroupTargetCollection
+	result, _, err = pager.client.ListSecurityGroupTargetsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179044,7 +182445,8 @@ func (pager *ShareProfilesPager) GetNextWithContext(ctx context.Context) (page [
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListShareProfilesWithContext(ctx, pager.options)
+	var result *ShareProfileCollection
+	result, _, err = pager.client.ListShareProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179136,7 +182538,8 @@ func (pager *SharesPager) GetNextWithContext(ctx context.Context) (page []Share,
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListSharesWithContext(ctx, pager.options)
+	var result *ShareCollection
+	result, _, err = pager.client.ListSharesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179228,7 +182631,8 @@ func (pager *ShareAccessorBindingsPager) GetNextWithContext(ctx context.Context)
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListShareAccessorBindingsWithContext(ctx, pager.options)
+	var result *ShareAccessorBindingCollection
+	result, _, err = pager.client.ListShareAccessorBindingsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179320,7 +182724,8 @@ func (pager *ShareMountTargetsPager) GetNextWithContext(ctx context.Context) (pa
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListShareMountTargetsWithContext(ctx, pager.options)
+	var result *ShareMountTargetCollection
+	result, _, err = pager.client.ListShareMountTargetsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179412,7 +182817,8 @@ func (pager *ShareSnapshotsPager) GetNextWithContext(ctx context.Context) (page 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListShareSnapshotsWithContext(ctx, pager.options)
+	var result *ShareSnapshotCollection
+	result, _, err = pager.client.ListShareSnapshotsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179504,7 +182910,8 @@ func (pager *SnapshotConsistencyGroupsPager) GetNextWithContext(ctx context.Cont
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListSnapshotConsistencyGroupsWithContext(ctx, pager.options)
+	var result *SnapshotConsistencyGroupCollection
+	result, _, err = pager.client.ListSnapshotConsistencyGroupsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179596,7 +183003,8 @@ func (pager *SnapshotsPager) GetNextWithContext(ctx context.Context) (page []Sna
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListSnapshotsWithContext(ctx, pager.options)
+	var result *SnapshotCollection
+	result, _, err = pager.client.ListSnapshotsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179688,7 +183096,8 @@ func (pager *SnapshotInstanceProfilesPager) GetNextWithContext(ctx context.Conte
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListSnapshotInstanceProfilesWithContext(ctx, pager.options)
+	var result *SnapshotInstanceProfileCollection
+	result, _, err = pager.client.ListSnapshotInstanceProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179780,7 +183189,8 @@ func (pager *SubnetsPager) GetNextWithContext(ctx context.Context) (page []Subne
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListSubnetsWithContext(ctx, pager.options)
+	var result *SubnetCollection
+	result, _, err = pager.client.ListSubnetsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179872,7 +183282,8 @@ func (pager *SubnetReservedIpsPager) GetNextWithContext(ctx context.Context) (pa
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListSubnetReservedIpsWithContext(ctx, pager.options)
+	var result *ReservedIPCollection
+	result, _, err = pager.client.ListSubnetReservedIpsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -179964,7 +183375,8 @@ func (pager *VirtualNetworkInterfacesPager) GetNextWithContext(ctx context.Conte
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVirtualNetworkInterfacesWithContext(ctx, pager.options)
+	var result *VirtualNetworkInterfaceCollection
+	result, _, err = pager.client.ListVirtualNetworkInterfacesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180056,7 +183468,8 @@ func (pager *NetworkInterfaceFloatingIpsPager) GetNextWithContext(ctx context.Co
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListNetworkInterfaceFloatingIpsWithContext(ctx, pager.options)
+	var result *FloatingIPCollectionVirtualNetworkInterfaceContext
+	result, _, err = pager.client.ListNetworkInterfaceFloatingIpsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180148,7 +183561,8 @@ func (pager *VirtualNetworkInterfaceIpsPager) GetNextWithContext(ctx context.Con
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVirtualNetworkInterfaceIpsWithContext(ctx, pager.options)
+	var result *ReservedIPCollectionVirtualNetworkInterfaceContext
+	result, _, err = pager.client.ListVirtualNetworkInterfaceIpsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180240,7 +183654,8 @@ func (pager *VolumeProfilesPager) GetNextWithContext(ctx context.Context) (page 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVolumeProfilesWithContext(ctx, pager.options)
+	var result *VolumeProfileCollection
+	result, _, err = pager.client.ListVolumeProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180332,7 +183747,8 @@ func (pager *VolumesPager) GetNextWithContext(ctx context.Context) (page []Volum
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVolumesWithContext(ctx, pager.options)
+	var result *VolumeCollection
+	result, _, err = pager.client.ListVolumesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180424,7 +183840,8 @@ func (pager *VolumeInstanceProfilesPager) GetNextWithContext(ctx context.Context
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVolumeInstanceProfilesWithContext(ctx, pager.options)
+	var result *VolumeInstanceProfileCollection
+	result, _, err = pager.client.ListVolumeInstanceProfilesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180516,7 +183933,8 @@ func (pager *VolumeJobsPager) GetNextWithContext(ctx context.Context) (page []Vo
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVolumeJobsWithContext(ctx, pager.options)
+	var result *VolumeJobCollection
+	result, _, err = pager.client.ListVolumeJobsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180608,7 +184026,8 @@ func (pager *VpcsPager) GetNextWithContext(ctx context.Context) (page []VPC, err
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVpcsWithContext(ctx, pager.options)
+	var result *VPCCollection
+	result, _, err = pager.client.ListVpcsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180700,7 +184119,8 @@ func (pager *VPCAddressPrefixesPager) GetNextWithContext(ctx context.Context) (p
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPCAddressPrefixesWithContext(ctx, pager.options)
+	var result *AddressPrefixCollection
+	result, _, err = pager.client.ListVPCAddressPrefixesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180792,7 +184212,8 @@ func (pager *VPCDnsResolutionBindingsPager) GetNextWithContext(ctx context.Conte
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPCDnsResolutionBindingsWithContext(ctx, pager.options)
+	var result *VpcdnsResolutionBindingCollection
+	result, _, err = pager.client.ListVPCDnsResolutionBindingsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180884,7 +184305,8 @@ func (pager *VPCRoutesPager) GetNextWithContext(ctx context.Context) (page []Rou
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPCRoutesWithContext(ctx, pager.options)
+	var result *RouteCollectionVPCContext
+	result, _, err = pager.client.ListVPCRoutesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -180976,7 +184398,8 @@ func (pager *VPCRoutingTablesPager) GetNextWithContext(ctx context.Context) (pag
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPCRoutingTablesWithContext(ctx, pager.options)
+	var result *RoutingTableCollection
+	result, _, err = pager.client.ListVPCRoutingTablesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181068,7 +184491,8 @@ func (pager *VPCRoutingTableRoutesPager) GetNextWithContext(ctx context.Context)
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPCRoutingTableRoutesWithContext(ctx, pager.options)
+	var result *RouteCollection
+	result, _, err = pager.client.ListVPCRoutingTableRoutesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181160,7 +184584,8 @@ func (pager *IkePoliciesPager) GetNextWithContext(ctx context.Context) (page []I
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListIkePoliciesWithContext(ctx, pager.options)
+	var result *IkePolicyCollection
+	result, _, err = pager.client.ListIkePoliciesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181252,7 +184677,8 @@ func (pager *IkePolicyConnectionsPager) GetNextWithContext(ctx context.Context) 
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListIkePolicyConnectionsWithContext(ctx, pager.options)
+	var result *IkePolicyConnectionCollection
+	result, _, err = pager.client.ListIkePolicyConnectionsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181344,7 +184770,8 @@ func (pager *IpsecPoliciesPager) GetNextWithContext(ctx context.Context) (page [
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListIpsecPoliciesWithContext(ctx, pager.options)
+	var result *IPsecPolicyCollection
+	result, _, err = pager.client.ListIpsecPoliciesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181436,7 +184863,8 @@ func (pager *IpsecPolicyConnectionsPager) GetNextWithContext(ctx context.Context
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListIpsecPolicyConnectionsWithContext(ctx, pager.options)
+	var result *IPsecPolicyConnectionCollection
+	result, _, err = pager.client.ListIpsecPolicyConnectionsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181528,7 +184956,8 @@ func (pager *VPNGatewaysPager) GetNextWithContext(ctx context.Context) (page []V
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPNGatewaysWithContext(ctx, pager.options)
+	var result *VPNGatewayCollection
+	result, _, err = pager.client.ListVPNGatewaysWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181620,7 +185049,8 @@ func (pager *VPNGatewayConnectionsPager) GetNextWithContext(ctx context.Context)
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPNGatewayConnectionsWithContext(ctx, pager.options)
+	var result *VPNGatewayConnectionCollection
+	result, _, err = pager.client.ListVPNGatewayConnectionsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181712,7 +185142,8 @@ func (pager *VPNGatewayServiceConnectionsPager) GetNextWithContext(ctx context.C
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPNGatewayServiceConnectionsWithContext(ctx, pager.options)
+	var result *VPNGatewayServiceConnectionCollection
+	result, _, err = pager.client.ListVPNGatewayServiceConnectionsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181804,7 +185235,8 @@ func (pager *VPNServersPager) GetNextWithContext(ctx context.Context) (page []VP
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPNServersWithContext(ctx, pager.options)
+	var result *VPNServerCollection
+	result, _, err = pager.client.ListVPNServersWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181896,7 +185328,8 @@ func (pager *VPNServerClientsPager) GetNextWithContext(ctx context.Context) (pag
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPNServerClientsWithContext(ctx, pager.options)
+	var result *VPNServerClientCollection
+	result, _, err = pager.client.ListVPNServerClientsWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return
@@ -181988,7 +185421,8 @@ func (pager *VPNServerRoutesPager) GetNextWithContext(ctx context.Context) (page
 
 	pager.options.Start = pager.pageContext.next
 
-	result, _, err := pager.client.ListVPNServerRoutesWithContext(ctx, pager.options)
+	var result *VPNServerRouteCollection
+	result, _, err = pager.client.ListVPNServerRoutesWithContext(ctx, pager.options)
 	if err != nil {
 		err = core.RepurposeSDKProblem(err, "error-getting-next-page")
 		return

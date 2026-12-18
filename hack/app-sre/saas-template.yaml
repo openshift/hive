@@ -15,7 +15,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: checkpoints.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -86,7 +86,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clusterclaims.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -243,7 +243,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clusterdeploymentcustomizations.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -482,7 +482,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clusterdeployments.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -2012,18 +2012,14 @@ objects:
                                           object in vCenter.
                                         type: string
                                       regionType:
-                                        allOf:
-                                          - enum:
-                                              - HostGroup
-                                              - Datacenter
-                                              - ComputeCluster
-                                          - enum:
-                                              - Datacenter
-                                              - ComputeCluster
                                         description: |-
                                           regionType is the type of failure domain region, the current values are "Datacenter" and "ComputeCluster"
                                           When regionType is Datacenter the zoneType must be ComputeCluster.
                                           When regionType is ComputeCluster the zoneType must be HostGroup
+                                        enum:
+                                          - HostGroup
+                                          - Datacenter
+                                          - ComputeCluster
                                         type: string
                                       server:
                                         description: server is the fully-qualified domain name or the IP address of the vCenter server.
@@ -2116,19 +2112,15 @@ objects:
                                           object in vCenter.
                                         type: string
                                       zoneType:
-                                        allOf:
-                                          - enum:
-                                              - HostGroup
-                                              - Datacenter
-                                              - ComputeCluster
-                                          - enum:
-                                              - ComputeCluster
-                                              - HostGroup
                                         description: |-
                                           When zoneType is ComputeCluster the regionType must be Datacenter
                                           When zoneType is HostGroup the regionType must be ComputeCluster
                                           If the zoneType is HostGroup topology.hostGroup must be defined and exist in vCenter
                                           prior to installation.
+                                        enum:
+                                          - HostGroup
+                                          - Datacenter
+                                          - ComputeCluster
                                         type: string
                                     required:
                                       - name
@@ -3656,7 +3648,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clusterdeprovisions.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -4070,7 +4062,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clusterimagesets.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -4132,7 +4124,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clusterpools.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -5256,18 +5248,14 @@ objects:
                                           object in vCenter.
                                         type: string
                                       regionType:
-                                        allOf:
-                                          - enum:
-                                              - HostGroup
-                                              - Datacenter
-                                              - ComputeCluster
-                                          - enum:
-                                              - Datacenter
-                                              - ComputeCluster
                                         description: |-
                                           regionType is the type of failure domain region, the current values are "Datacenter" and "ComputeCluster"
                                           When regionType is Datacenter the zoneType must be ComputeCluster.
                                           When regionType is ComputeCluster the zoneType must be HostGroup
+                                        enum:
+                                          - HostGroup
+                                          - Datacenter
+                                          - ComputeCluster
                                         type: string
                                       server:
                                         description: server is the fully-qualified domain name or the IP address of the vCenter server.
@@ -5360,19 +5348,15 @@ objects:
                                           object in vCenter.
                                         type: string
                                       zoneType:
-                                        allOf:
-                                          - enum:
-                                              - HostGroup
-                                              - Datacenter
-                                              - ComputeCluster
-                                          - enum:
-                                              - ComputeCluster
-                                              - HostGroup
                                         description: |-
                                           When zoneType is ComputeCluster the regionType must be Datacenter
                                           When zoneType is HostGroup the regionType must be ComputeCluster
                                           If the zoneType is HostGroup topology.hostGroup must be defined and exist in vCenter
                                           prior to installation.
+                                        enum:
+                                          - HostGroup
+                                          - Datacenter
+                                          - ComputeCluster
                                         type: string
                                     required:
                                       - name
@@ -5805,7 +5789,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       labels:
         contracts.hive.openshift.io/clusterinstall: "false"
       name: clusterprovisions.hive.openshift.io
@@ -5997,7 +5981,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clusterrelocates.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -6112,7 +6096,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clusterstates.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -6213,7 +6197,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clustersyncleases.hiveinternal.openshift.io
     spec:
       group: hiveinternal.openshift.io
@@ -6265,7 +6249,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: clustersyncs.hiveinternal.openshift.io
     spec:
       group: hiveinternal.openshift.io
@@ -6493,7 +6477,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: dnszones.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -6754,7 +6738,7 @@ objects:
     metadata:
       annotations:
         contracts.hive.openshift.io/clusterinstall.config: '{"skipImageSetJob": "true"}'
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       labels:
         contracts.hive.openshift.io/clusterinstall: "true"
       name: fakeclusterinstalls.hiveinternal.openshift.io
@@ -6964,7 +6948,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: hiveconfigs.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -8049,7 +8033,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: machinepoolnameleases.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -8110,7 +8094,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: machinepools.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -9165,7 +9149,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: selectorsyncidentityproviders.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -9773,7 +9757,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: selectorsyncsets.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -9996,7 +9980,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: syncidentityproviders.hive.openshift.io
     spec:
       group: hive.openshift.io
@@ -10580,7 +10564,7 @@ objects:
     kind: CustomResourceDefinition
     metadata:
       annotations:
-        controller-gen.kubebuilder.io/version: v0.19.0
+        controller-gen.kubebuilder.io/version: v0.23.0
       name: syncsets.hive.openshift.io
     spec:
       group: hive.openshift.io

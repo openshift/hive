@@ -32,7 +32,7 @@ require (
 	github.com/openshift/api v0.0.0-20261031042726-f677639a402f
 	github.com/openshift/build-machinery-go v0.0.0-20260902143904-520f675c892b
 	github.com/openshift/cluster-autoscaler-operator v0.0.1-0.20250219201631-227f7537c3b4
-	github.com/openshift/generic-admission-server v1.14.1-0.20260305203524-5df3cca1e3cd
+	github.com/openshift/generic-admission-server v1.14.1-0.20261005134435-3e342295414f
 	github.com/openshift/hive/apis v0.0.0
 	github.com/openshift/installer v1.5.1-alpha.1
 	github.com/openshift/library-go v0.0.0-20261001144932-192662696fc7
@@ -58,21 +58,21 @@ require (
 	google.golang.org/api v0.299.0
 	gopkg.in/ini.v1 v1.67.3
 	gopkg.in/yaml.v2 v2.4.0
-	k8s.io/api v0.37.1
-	k8s.io/apiextensions-apiserver v0.37.1
-	k8s.io/apimachinery v0.37.1
-	k8s.io/cli-runtime v0.37.1
-	k8s.io/client-go v0.37.1
+	k8s.io/api v0.37.4
+	k8s.io/apiextensions-apiserver v0.37.4
+	k8s.io/apimachinery v0.37.4
+	k8s.io/cli-runtime v0.37.4
+	k8s.io/client-go v0.37.4
 	k8s.io/cluster-registry v0.0.6
-	k8s.io/code-generator v0.37.1
+	k8s.io/code-generator v0.37.4
 	k8s.io/klog v1.0.0
-	k8s.io/kube-aggregator v0.37.1
-	k8s.io/kubectl v0.37.1
-	k8s.io/utils v0.0.0-20260707023825-cf1189d6abe3
-	sigs.k8s.io/cluster-api-provider-azure v1.27.1-0.20261027185733-b40aeba7879b
-	sigs.k8s.io/controller-runtime v0.25.2
-	sigs.k8s.io/controller-runtime/tools/setup-envtest v0.0.0-20250911215635-f3b9e4f96392
-	sigs.k8s.io/controller-tools v0.19.0
+	k8s.io/kube-aggregator v0.37.4
+	k8s.io/kubectl v0.37.4
+	k8s.io/utils v0.0.0-20261209134722-0fdc4ec4e9cd
+	sigs.k8s.io/cluster-api-provider-azure v1.28.1
+	sigs.k8s.io/controller-runtime v0.25.3
+	sigs.k8s.io/controller-runtime/tools/setup-envtest v0.25.3
+	sigs.k8s.io/controller-tools v0.23.0
 	sigs.k8s.io/yaml v1.6.0
 )
 
@@ -432,13 +432,13 @@ require (
 	gopkg.in/tomb.v1 v1.0.0-20141024135613-dd632973f1e7 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	honnef.co/go/tools v0.6.1 // indirect
-	k8s.io/apiserver v0.37.1 // indirect
-	k8s.io/component-base v0.37.1 // indirect
-	k8s.io/component-helpers v0.37.1 // indirect
+	k8s.io/apiserver v0.37.4 // indirect
+	k8s.io/component-base v0.37.4 // indirect
+	k8s.io/component-helpers v0.37.4 // indirect
 	k8s.io/gengo/v2 v2.0.0-20260408192533-25e2208e0dc3 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
 	k8s.io/kube-openapi v0.0.0-20260721132016-d427ff9ee9ad // indirect
-	k8s.io/streaming v0.37.1 // indirect
+	k8s.io/streaming v0.37.4 // indirect
 	mvdan.cc/gofumpt v0.7.0 // indirect
 	mvdan.cc/unparam v0.0.0-20240528143540-8a5130ca722f // indirect
 	sigs.k8s.io/apiserver-network-proxy/konnectivity-client v0.36.0 // indirect
@@ -499,7 +499,7 @@ require (
 	golang.org/x/exp/typeparams v0.0.0-20250210185358-939b2ce775ac // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20260928230214-8a89bd6388cc // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260928230214-8a89bd6388cc // indirect
-	k8s.io/kms v0.37.1 // indirect
+	k8s.io/kms v0.37.4 // indirect
 )
 
 // sub modules

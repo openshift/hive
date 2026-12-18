@@ -147,7 +147,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sso v1.33.4 // indirect
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.38.4 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sts v1.45.4
-	github.com/aws/smithy-go v1.30.0
+	github.com/aws/smithy-go v1.31.0
 	github.com/gophercloud/utils/v2 v2.0.0-20261130144151-10bef8345b5d
 	gopkg.in/evanphx/json-patch.v4 v4.13.0
 )

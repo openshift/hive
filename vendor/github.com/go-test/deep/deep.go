@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"reflect"
+	"slices"
 	"strings"
 )
 
@@ -72,58 +73,67 @@ const (
 	FLAG_IGNORE_SLICE_ORDER
 )
 
+// referenceVisit identifies a pair on the current comparison path. Tracking
+// pairs, rather than individual pointers, preserves comparisons of shared nodes.
+type referenceVisit struct {
+	a, b       uintptr
+	typ        reflect.Type
+	aLen, bLen int
+}
+
 type cmp struct {
 	diff        []string
 	buff        []string
 	floatFormat string
-	flag        map[byte]bool
+	conf        Differ
+	active      map[referenceVisit]bool
 }
 
-var errorType = reflect.TypeOf((*error)(nil)).Elem()
+var errorType = reflect.TypeFor[error]() // https://blog.carlana.net/post/2024/golang-reflect-type-for/
 
-// Equal compares variables a and b, recursing into their structure up to
-// MaxDepth levels deep (if greater than zero), and returns a list of differences,
-// or nil if there are none. Some differences may not be found if an error is
-// also returned.
+// Equal returns the set of differences between a and b, or nil if none found.
 //
-// If a type has an Equal method, like time.Equal, it is called to check for
-// equality.
-//
-// When comparing a struct, if a field has the tag `deep:"-"` then it will be
-// ignored.
-func Equal(a, b interface{}, flags ...interface{}) []string {
-	aVal := reflect.ValueOf(a)
-	bVal := reflect.ValueOf(b)
-	c := &cmp{
-		diff:        []string{},
-		buff:        []string{},
-		floatFormat: fmt.Sprintf("%%.%df", FloatPrecision),
-		flag:        map[byte]bool{},
-	}
-	for i := range flags {
-		c.flag[flags[i].(byte)] = true
-	}
-	if a == nil && b == nil {
-		return nil
-	} else if a == nil && b != nil {
-		c.saveDiff("<nil pointer>", b)
-	} else if a != nil && b == nil {
-		c.saveDiff(a, "<nil pointer>")
-	}
-	if len(c.diff) > 0 {
-		return c.diff
-	}
+// This is the original package function that, as of v1.2, has been superseded
+// by Differ. It's functionally equivalent to a Differ with default values (no
+// options).
+func Equal(a, b any, flags ...any) []string {
+	// error ignored to preserve API
+	return NewDiffer(
+		WithCompareFunctions(CompareFunctions),
+		WithCompareUnexportedFields(CompareUnexportedFields),
+		WithFloatPrecision(uint(FloatPrecision)),
+		WithIgnoreSliceOrder(hasFlag(flags, FLAG_IGNORE_SLICE_ORDER)),
+		WithLogErrors(LogErrors),
+		WithMaxDepth(uint(MaxDepth)),
+		WithMaxDiff(uint(MaxDiff)),
+		WithNilMapsAreEmpty(NilMapsAreEmpty),
+		WithNilPointersAreZero(NilPointersAreZero),
+		WithNilSlicesAreEmpty(NilSlicesAreEmpty),
+	).diff(a, b)
+}
 
-	c.equals(aVal, bVal, 0)
-	if len(c.diff) > 0 {
-		return c.diff // diffs
+func hasFlag(flags []any, flag byte) bool {
+	return slices.ContainsFunc(flags, func(i any) bool {
+		v, ok := i.(byte)
+		return ok && v == flag
+	})
+}
+
+func nilDiffValues(other interface{}) (string, interface{}) {
+	v := reflect.ValueOf(other)
+	switch v.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Map, reflect.Ptr, reflect.Slice, reflect.UnsafePointer:
+		if v.IsZero() {
+			return "<nil>", fmt.Sprintf("(%T)(nil)", other)
+		}
 	}
-	return nil // no diffs
+	// Keep the existing diagnostic when the other value is non-nil.
+	return "<nil pointer>", other
 }
 
 func (c *cmp) equals(a, b reflect.Value, level int) {
-	if MaxDepth > 0 && level > MaxDepth {
-		logError(ErrMaxRecursion)
+	if c.conf.maxDepth > 0 && uint(level) > c.conf.maxDepth {
+		c.logError(ErrMaxRecursion)
 		return
 	}
 
@@ -153,7 +163,7 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 			bFullType := bType.PkgPath() + "." + bType.Name()
 			c.saveDiff(aFullType, bFullType)
 		}
-		logError(ErrTypeMismatch)
+		c.logError(ErrTypeMismatch)
 		return
 	}
 
@@ -162,8 +172,8 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 	bKind := b.Kind()
 
 	// Do a and b have underlying elements? Yes if they're ptr or interface.
-	aElem := aKind == reflect.Ptr || aKind == reflect.Interface
-	bElem := bKind == reflect.Ptr || bKind == reflect.Interface
+	aElem := aKind == reflect.Pointer || aKind == reflect.Interface
+	bElem := bKind == reflect.Pointer || bKind == reflect.Interface
 
 	// If both types implement the error interface, compare the error strings.
 	// This must be done before dereferencing because errors.New() returns a
@@ -175,7 +185,7 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 	//   https://github.com/go-test/deep/issues/31
 	//   https://github.com/go-test/deep/issues/45
 	if (aType.Implements(errorType) && bType.Implements(errorType)) &&
-		((!aElem || !a.IsNil()) && (!bElem || !b.IsNil())) &&
+		!isNilElem(a) && !isNilElem(b) &&
 		(a.CanInterface() && b.CanInterface()) {
 		aString := a.MethodByName("Error").Call(nil)[0].String()
 		bString := b.MethodByName("Error").Call(nil)[0].String()
@@ -183,6 +193,25 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 			c.saveDiff(aString, bString)
 		}
 		return
+	}
+
+	// A repeated reference pair closes a cycle already being compared. Remove it
+	// on return so shared nodes still report differences on every acyclic path.
+	switch aKind {
+	case reflect.Ptr, reflect.Map, reflect.Slice:
+		visit := referenceVisit{a: a.Pointer(), b: b.Pointer(), typ: aType}
+		if aKind == reflect.Slice {
+			// Slices sharing a starting address can expose different elements.
+			visit.aLen, visit.bLen = a.Len(), b.Len()
+		}
+		if c.active[visit] {
+			return
+		}
+		if c.active == nil {
+			c.active = make(map[referenceVisit]bool)
+		}
+		c.active[visit] = true
+		defer delete(c.active, visit)
 	}
 
 	// Dereference pointers and interface{}
@@ -193,10 +222,10 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 		if bElem {
 			b = b.Elem()
 		}
-		if aElem && NilPointersAreZero && !a.IsValid() && b.IsValid() {
+		if aElem && c.conf.nilPointersAreZero && !a.IsValid() && b.IsValid() {
 			a = reflect.Zero(b.Type())
 		}
-		if bElem && NilPointersAreZero && !b.IsValid() && a.IsValid() {
+		if bElem && c.conf.nilPointersAreZero && !b.IsValid() && a.IsValid() {
 			b = reflect.Zero(a.Type())
 		}
 		c.equals(a, b, level+1)
@@ -216,7 +245,8 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 		// unless it's b type. Later, we'll encounter the time.Time anonymous/
 		// embedded field and then we'll have Equal(time.Time, time.Time).
 		funcType := eqFunc.Type()
-		if funcType.NumIn() == 1 && funcType.In(0) == bType {
+		if funcType.NumIn() == 1 && funcType.In(0) == bType &&
+			funcType.NumOut() == 1 && funcType.Out(0).Kind() == reflect.Bool {
 			retVals := eqFunc.Call([]reflect.Value{b})
 			if !retVals[0].Bool() {
 				c.saveDiff(a, b)
@@ -244,7 +274,7 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 		*/
 
 		for i := 0; i < a.NumField(); i++ {
-			if aType.Field(i).PkgPath != "" && !CompareUnexportedFields {
+			if aType.Field(i).PkgPath != "" && !c.conf.compareUnexportedFields {
 				continue // skip unexported field, e.g. s in type T struct {s string}
 			}
 
@@ -264,7 +294,7 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 
 			c.pop() // pop field name from buff
 
-			if len(c.diff) >= MaxDiff {
+			if uint(len(c.diff)) >= c.conf.maxDiff {
 				break
 			}
 		}
@@ -285,7 +315,7 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 		*/
 
 		if a.IsNil() || b.IsNil() {
-			if NilMapsAreEmpty {
+			if c.conf.nilMapsAreEmpty {
 				if a.IsNil() && b.Len() != 0 {
 					c.saveDiff("<nil map>", b)
 					return
@@ -320,7 +350,7 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 
 			c.pop()
 
-			if len(c.diff) >= MaxDiff {
+			if uint(len(c.diff)) >= c.conf.maxDiff {
 				return
 			}
 		}
@@ -333,22 +363,22 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 			c.push(fmt.Sprintf("map[%v]", key))
 			c.saveDiff("<does not have key>", b.MapIndex(key))
 			c.pop()
-			if len(c.diff) >= MaxDiff {
+			if uint(len(c.diff)) >= c.conf.maxDiff {
 				return
 			}
 		}
 	case reflect.Array:
 		n := a.Len()
-		for i := 0; i < n; i++ {
+		for i := range n {
 			c.push(fmt.Sprintf("array[%d]", i))
 			c.equals(a.Index(i), b.Index(i), level+1)
 			c.pop()
-			if len(c.diff) >= MaxDiff {
+			if uint(len(c.diff)) >= c.conf.maxDiff {
 				break
 			}
 		}
 	case reflect.Slice:
-		if NilSlicesAreEmpty {
+		if c.conf.nilSlicesAreEmpty {
 			if a.IsNil() && b.Len() != 0 {
 				c.saveDiff("<nil slice>", b)
 				return
@@ -378,30 +408,26 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 			return
 		}
 
-		if c.flag[FLAG_IGNORE_SLICE_ORDER] {
+		if c.conf.ignoreSliceOrder {
 			// Compare slices by value and value count; ignore order.
 			// Value equality is implicitly established by the maps:
 			// any value v1 will hash to the same map value if it's equal
 			// to another value v2. Then equality is determined by value
 			// count: presuming v1==v2, then the slices are equal if there
 			// are equal numbers of v1 in each slice.
-			am := map[interface{}]int{}
+			am := map[any]int{}
 			for i := 0; i < a.Len(); i++ {
 				am[a.Index(i).Interface()] += 1
 			}
-			bm := map[interface{}]int{}
+			bm := map[any]int{}
 			for i := 0; i < b.Len(); i++ {
 				bm[b.Index(i).Interface()] += 1
 			}
-			c.cmpMapValueCounts(a, b, am, bm, true)  // a cmp b
-			c.cmpMapValueCounts(b, a, bm, am, false) // b cmp a
+			c.cmpMapValueCounts(am, bm, true)  // a cmp b
+			c.cmpMapValueCounts(bm, am, false) // b cmp a
 		} else {
 			// Compare slices by order
-			n := aLen
-			if bLen > aLen {
-				n = bLen
-			}
-			for i := 0; i < n; i++ {
+			for i := range max(aLen, bLen) {
 				c.push(fmt.Sprintf("slice[%d]", i))
 				if i < aLen && i < bLen {
 					c.equals(a.Index(i), b.Index(i), level+1)
@@ -411,7 +437,7 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 					c.saveDiff("<no value>", b.Index(i))
 				}
 				c.pop()
-				if len(c.diff) >= MaxDiff {
+				if uint(len(c.diff)) >= c.conf.maxDiff {
 					break
 				}
 			}
@@ -422,6 +448,11 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 	/////////////////////////////////////////////////////////////////////
 
 	case reflect.Float32, reflect.Float64:
+		// Equal numeric values include positive and negative zero, whose
+		// formatted strings differ.
+		if a.Float() == b.Float() {
+			return
+		}
 		// Round floats to FloatPrecision decimal places to compare with
 		// user-defined precision. As is commonly know, floats have "imprecision"
 		// such that 0.1 becomes 0.100000001490116119384765625. This cannot
@@ -434,6 +465,18 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 		if aval != bval {
 			c.saveDiff(a.Float(), b.Float())
 		}
+	case reflect.Complex64, reflect.Complex128:
+		// Compare real and imaginary parts like floats.
+		aval, bval := a.Complex(), b.Complex()
+		if aval == bval {
+			return
+		}
+		if (real(aval) != real(bval) &&
+			fmt.Sprintf(c.floatFormat, real(aval)) != fmt.Sprintf(c.floatFormat, real(bval))) ||
+			(imag(aval) != imag(bval) &&
+				fmt.Sprintf(c.floatFormat, imag(aval)) != fmt.Sprintf(c.floatFormat, imag(bval))) {
+			c.saveDiff(aval, bval)
+		}
 	case reflect.Bool:
 		if a.Bool() != b.Bool() {
 			c.saveDiff(a.Bool(), b.Bool())
@@ -442,7 +485,7 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 		if a.Int() != b.Int() {
 			c.saveDiff(a.Int(), b.Int())
 		}
-	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
 		if a.Uint() != b.Uint() {
 			c.saveDiff(a.Uint(), b.Uint())
 		}
@@ -451,7 +494,7 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 			c.saveDiff(a.String(), b.String())
 		}
 	case reflect.Func:
-		if CompareFunctions {
+		if c.conf.compareFunctions {
 			if !a.IsNil() || !b.IsNil() {
 				aVal, bVal := "nil func", "nil func"
 				if !a.IsNil() {
@@ -464,8 +507,20 @@ func (c *cmp) equals(a, b reflect.Value, level int) {
 			}
 		}
 	default:
-		logError(ErrNotHandled)
+		c.logError(ErrNotHandled)
 	}
+}
+
+// isNilElem reports whether v is a nil pointer or interface, including an
+// interface holding a typed nil pointer, whose methods must not be called.
+func isNilElem(v reflect.Value) bool {
+	switch v.Kind() {
+	case reflect.Ptr:
+		return v.IsNil()
+	case reflect.Interface:
+		return v.IsNil() || isNilElem(v.Elem())
+	}
+	return false
 }
 
 func (c *cmp) push(name string) {
@@ -478,7 +533,7 @@ func (c *cmp) pop() {
 	}
 }
 
-func (c *cmp) saveDiff(aval, bval interface{}) {
+func (c *cmp) saveDiff(aval, bval any) {
 	if len(c.buff) > 0 {
 		varName := strings.Join(c.buff, ".")
 		c.diff = append(c.diff, fmt.Sprintf("%s: %v != %v", varName, aval, bval))
@@ -487,8 +542,11 @@ func (c *cmp) saveDiff(aval, bval interface{}) {
 	}
 }
 
-func (c *cmp) cmpMapValueCounts(a, b reflect.Value, am, bm map[interface{}]int, a2b bool) {
+func (c *cmp) cmpMapValueCounts(am, bm map[any]int, a2b bool) {
 	for v := range am {
+		if len(c.diff) >= MaxDiff {
+			return
+		}
 		aCount, _ := am[v]
 		bCount, _ := bm[v]
 
@@ -506,8 +564,8 @@ func (c *cmp) cmpMapValueCounts(a, b reflect.Value, am, bm map[interface{}]int, 
 	}
 }
 
-func logError(err error) {
-	if LogErrors {
+func (c *cmp) logError(err error) {
+	if c.conf.logErrors {
 		log.Println(err)
 	}
 }

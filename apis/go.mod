@@ -5,7 +5,7 @@ go 1.26.0
 toolchain go1.26.10
 
 require (
-	github.com/openshift/api v0.0.0-20261031042726-f677639a402f
+	github.com/openshift/api v0.0.0-20261218162120-4e7beddeee61
 	github.com/openshift/installer v1.5.1-alpha.1
 	k8s.io/api v0.37.1
 	k8s.io/apimachinery v0.37.1

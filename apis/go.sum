@@ -17,8 +17,8 @@ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJ
 github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
 github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee h1:W5t00kpgFdJifH4BDsTlE89Zl93FEloxaWZfGcifgq8=
 github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
-github.com/openshift/api v0.0.0-20261031042726-f677639a402f h1:fb1RUQPl+6Z6F5VWYFrk3diuYdslym2Egqf72eYkoPM=
-github.com/openshift/api v0.0.0-20261031042726-f677639a402f/go.mod h1:2oI3aXQFDjjl7l4xA9ZPSkB+l+lyfWLg7P2sWg9yEvM=
+github.com/openshift/api v0.0.0-20261222181903-40a487067b99 h1:ay2OJ+yw/JWbc7Pjnn+c654lyGGAmR8JxwBbPBlZkiI=
+github.com/openshift/api v0.0.0-20261222181903-40a487067b99/go.mod h1:2oI3aXQFDjjl7l4xA9ZPSkB+l+lyfWLg7P2sWg9yEvM=
 github.com/openshift/installer v1.5.1-alpha.1 h1:Uo2GKnft0OCpmh2xfmYQLGjijPYScZasWsOt5tLe/to=
 github.com/openshift/installer v1.5.1-alpha.1/go.mod h1:pD0146eBmErLhTaAQdetIDqaI2iYB4CzXBEk1a76nAE=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=

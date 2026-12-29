@@ -359,11 +359,11 @@ type ReconcileHiveConfig struct {
 
 // Reconcile reads that state of the cluster for a Hive object and makes changes based on the state read
 // and what is in the Hive.Spec
-func (r *ReconcileHiveConfig) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ReconcileHiveConfig) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	hLog := log.WithField("controller", "hive")
 	hLog.Info("Reconciling Hive components")
 	recobsrv := metrics.NewReconcileObserver(ControllerName, hLog)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	// Fetch the Hive instance
 	instance := &hivev1.HiveConfig{}

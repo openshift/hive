@@ -153,7 +153,7 @@ func (r *hibernationReconciler) Reconcile(ctx context.Context, request reconcile
 	cdLog := controllerutils.BuildControllerLogger(ControllerName, "clusterDeployment", request.NamespacedName)
 	cdLog.Info("reconciling cluster deployment")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, cdLog)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	// Fetch the ClusterDeployment instance
 	cd := &hivev1.ClusterDeployment{}

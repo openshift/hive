@@ -137,7 +137,7 @@ type ReconcileClusterProvision struct {
 
 // Reconcile reads that state of the cluster for a ClusterProvision object and makes changes based on the state read
 // and what is in the ClusterProvision.Spec
-func (r *ReconcileClusterProvision) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ReconcileClusterProvision) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	pLog := controllerutils.BuildControllerLogger(ControllerName, "clusterProvision", request.NamespacedName)
 
 	// Discover settings from the controller. We would like to do this in newReconciler,
@@ -153,7 +153,7 @@ func (r *ReconcileClusterProvision) Reconcile(ctx context.Context, request recon
 
 	pLog.Info("reconciling cluster provision")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, pLog)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	// Fetch the ClusterProvision instance
 	instance := &hivev1.ClusterProvision{}

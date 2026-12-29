@@ -86,11 +86,11 @@ type ReconcileClusterInstall struct {
 }
 
 // Reconcile ensures that a given FakeClusterInstall resource exists and reflects the state of cluster operators from its target cluster
-func (r *ReconcileClusterInstall) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ReconcileClusterInstall) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	logger := controllerutils.BuildControllerLogger(ControllerName, "fakeClusterInstall", request.NamespacedName)
 	logger.Info("reconciling FakeClusterInstall")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, logger)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	// Fetch the FakeClusterInstall instance
 	fci := &hiveint.FakeClusterInstall{}

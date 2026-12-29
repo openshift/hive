@@ -53,6 +53,9 @@ const (
 	ReconcileOutcomeSkippedSync        ReconcileOutcome = "skipped-sync"
 	ReconcileOutcomeFullSync           ReconcileOutcome = "full-sync"
 	ReconcileOutcomeClusterSyncCreated ReconcileOutcome = "clustersync-created"
+	ReconcileOutcomeError              ReconcileOutcome = "error"
+	ReconcileOutcomeSuccess            ReconcileOutcome = "success"
+	ReconcileOutcomeIncrementalSync    ReconcileOutcome = "incremental-sync"
 )
 
 func init() {
@@ -160,6 +163,22 @@ func (ro *ReconcileObserver) ObserveControllerReconcileTime() {
 		}
 	}
 	ro.logger.WithFields(fields).Info("reconcile complete")
+}
+
+// ObserveControllerReconcileTimeWithError auto-classifies outcomes based on
+// the returned error. See pkg/controller/metrics for full documentation.
+func (ro *ReconcileObserver) ObserveControllerReconcileTimeWithError(retErr *error) {
+	if r := recover(); r != nil {
+		ro.outcome = ReconcileOutcomeError
+		ro.ObserveControllerReconcileTime()
+		panic(r)
+	}
+	if retErr != nil && *retErr != nil {
+		ro.outcome = ReconcileOutcomeError
+	} else if ro.outcome == ReconcileOutcomeUnspecified {
+		ro.outcome = ReconcileOutcomeSuccess
+	}
+	ro.ObserveControllerReconcileTime()
 }
 
 var elapsedDurationBuckets = []time.Duration{2 * time.Minute, time.Minute, 30 * time.Second, 10 * time.Second, 5 * time.Second, time.Second, 0}

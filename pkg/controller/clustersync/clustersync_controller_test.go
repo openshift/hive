@@ -30,6 +30,7 @@ import (
 	hivev1 "github.com/openshift/hive/apis/hive/v1"
 	hiveintv1alpha1 "github.com/openshift/hive/apis/hiveinternal/v1alpha1"
 	"github.com/openshift/hive/pkg/constants"
+	hivemetrics "github.com/openshift/hive/pkg/controller/metrics"
 	"github.com/openshift/hive/pkg/remoteclient"
 	remoteclientmock "github.com/openshift/hive/pkg/remoteclient/mock"
 	"github.com/openshift/hive/pkg/resource"
@@ -2641,4 +2642,134 @@ func testUnstructuredToRef(u *unstructured.Unstructured) hiveintv1alpha1.SyncRes
 		Namespace:  u.GetNamespace(),
 		Name:       u.GetName(),
 	}
+}
+
+// Tests for OCPBUGS-85807: verify that the outcome label of
+// hive_controller_reconcile_seconds is correctly populated.
+
+func TestReconcileClusterSync_OutcomeFullSync(t *testing.T) {
+	hivemetrics.ResetReconcileMetrics()
+
+	mockCtrl := gomock.NewController(t)
+	s := scheme.GetScheme()
+	resourceToApply := testConfigMap("dest-namespace", "dest-name")
+	syncSet := testsyncset.FullBuilder(testNamespace, "test-syncset", s).Build(
+		testsyncset.ForClusterDeployments(testCDName),
+		testsyncset.WithGeneration(1),
+		testsyncset.WithResources(resourceToApply),
+	)
+	existing := []runtime.Object{
+		cdBuilder(s).Build(),
+		clusterSyncBuilder(s).Build(
+			testcs.WithSyncSetStatus(buildSyncStatus("test-syncset",
+				withTransitionInThePast(),
+				withFirstSuccessTimeInThePast(),
+			)),
+		),
+		teststatefulset.FullBuilder("hive", stsName, s).Build(
+			teststatefulset.WithCurrentReplicas(3),
+			teststatefulset.WithReplicas(3),
+		),
+		syncSet,
+		// No lease — forces full reapply
+	}
+	rt := newReconcileTest(mockCtrl, existing...)
+	rt.mockResourceHelper.EXPECT().Apply(newApplyMatcher(resourceToApply)).Return(resource.CreatedApplyResult, nil)
+	rt.expectedSyncSetStatuses = []hiveintv1alpha1.SyncStatus{
+		buildSyncStatus("test-syncset", withTransitionInThePast(), withFirstSuccessTimeInThePast()),
+	}
+	rt.run(t)
+
+	outcomes := hivemetrics.CollectReconcileOutcomes(ControllerName)
+	assert.Equal(t, uint64(1), outcomes[hivemetrics.ReconcileOutcomeFullSync],
+		"missing lease should produce full-sync outcome")
+}
+
+func TestReconcileClusterSync_OutcomeIncrementalSync(t *testing.T) {
+	hivemetrics.ResetReconcileMetrics()
+
+	mockCtrl := gomock.NewController(t)
+	s := scheme.GetScheme()
+	resourceToApply := testConfigMap("dest-namespace", "dest-name")
+	syncSet := testsyncset.FullBuilder(testNamespace, "test-syncset", s).Build(
+		testsyncset.ForClusterDeployments(testCDName),
+		testsyncset.WithGeneration(1),
+		testsyncset.WithResources(resourceToApply),
+	)
+	existing := []runtime.Object{
+		cdBuilder(s).Build(),
+		clusterSyncBuilder(s).Build(
+			testcs.WithSyncSetStatus(buildSyncStatus("test-syncset",
+				withTransitionInThePast(),
+				withFirstSuccessTimeInThePast(),
+			)),
+		),
+		teststatefulset.FullBuilder("hive", stsName, s).Build(
+			teststatefulset.WithCurrentReplicas(3),
+			teststatefulset.WithReplicas(3),
+		),
+		syncSet,
+		// Recent lease — no full reapply needed
+		buildSyncLease(time.Now().Add(-time.Hour)),
+	}
+	rt := newReconcileTest(mockCtrl, existing...)
+	rt.expectUnchangedLeaseRenewTime = true
+	rt.expectedSyncSetStatuses = []hiveintv1alpha1.SyncStatus{
+		buildSyncStatus("test-syncset", withTransitionInThePast(), withFirstSuccessTimeInThePast()),
+	}
+	rt.run(t)
+
+	outcomes := hivemetrics.CollectReconcileOutcomes(ControllerName)
+	assert.Equal(t, uint64(1), outcomes[hivemetrics.ReconcileOutcomeIncrementalSync],
+		"recent lease should produce incremental-sync outcome")
+}
+
+func TestReconcileClusterSync_OutcomeErrorOnReconcileFailure(t *testing.T) {
+	hivemetrics.ResetReconcileMetrics()
+
+	s := scheme.GetScheme()
+	// CD that is installed but with an unreachable condition and broken
+	// resourceHelper — the helper builder returns an error.
+	cd := cdBuilder(s).Build()
+	existing := []runtime.Object{
+		cd,
+		clusterSyncBuilder(s).Build(),
+		teststatefulset.FullBuilder("hive", stsName, s).Build(
+			teststatefulset.WithCurrentReplicas(3),
+			teststatefulset.WithReplicas(3),
+		),
+		buildSyncLease(time.Now().Add(-time.Hour)),
+	}
+	c := testfake.NewFakeClientBuilder().WithRuntimeObjects(existing...).Build()
+	logger := log.New()
+	logger.SetLevel(log.DebugLevel)
+
+	r := &ReconcileClusterSync{
+		ordinalID:       0,
+		Client:          c,
+		logger:          logger,
+		reapplyInterval: defaultReapplyInterval,
+		resourceHelperBuilder: func(
+			cd *hivev1.ClusterDeployment,
+			remoteClusterAPIClientBuilderFunc func(cd *hivev1.ClusterDeployment) remoteclient.Builder,
+			_ log.FieldLogger,
+		) (resource.Helper, error) {
+			return nil, fmt.Errorf("simulated helper error")
+		},
+		remoteClusterAPIClientBuilder: func(*hivev1.ClusterDeployment) remoteclient.Builder {
+			return nil
+		},
+	}
+
+	_, err := r.Reconcile(context.TODO(), reconcile.Request{
+		NamespacedName: types.NamespacedName{
+			Namespace: testNamespace,
+			Name:      testCDName,
+		},
+	})
+	require.Error(t, err, "expected error from broken resourceHelper")
+
+	outcomes := hivemetrics.CollectReconcileOutcomes(ControllerName)
+	assert.Equal(t, uint64(1), outcomes[hivemetrics.ReconcileOutcomeError],
+		"reconcile returning error should produce outcome='error'")
 }

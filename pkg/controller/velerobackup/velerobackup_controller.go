@@ -169,11 +169,11 @@ type ReconcileBackup struct {
 }
 
 // Reconcile ensures that all Hive object changes have corresponding Velero backup objects.
-func (r *ReconcileBackup) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ReconcileBackup) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	nsLogger := controllerutils.BuildControllerLogger(ControllerName, "namespace", request.NamespacedName)
 	nsLogger.Info("reconciling backups and Hive object changes")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, nsLogger)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	cp, checkpointFound, err := r.getNamespaceCheckpoint(request.Namespace, nsLogger)
 	if err != nil {

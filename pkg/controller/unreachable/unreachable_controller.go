@@ -121,11 +121,11 @@ type ReconcileRemoteMachineSet struct {
 }
 
 // Reconcile checks if we can establish an API client connection to the remote cluster and maintains the unreachable condition as a result.
-func (r *ReconcileRemoteMachineSet) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ReconcileRemoteMachineSet) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	cdLog := controllerutils.BuildControllerLogger(ControllerName, "clusterDeployment", request.NamespacedName)
 	cdLog.Info("reconciling cluster deployment")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, cdLog)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	cd := &hivev1.ClusterDeployment{}
 	err := r.Get(context.TODO(), request.NamespacedName, cd)
@@ -232,7 +232,7 @@ func (r *ReconcileRemoteMachineSet) Reconcile(ctx context.Context, request recon
 	// Determine when to requeue the ClusterDeployment. If there is no connectivity to the remote cluster via the
 	// preferred API URL, then requeue the ClusterDeployment using the backoff. If there is connectivity via the
 	// preferred API URL, then requeue the ClusterDeployment to sync again in 2 hours for the next connectivity re-check.
-	result := reconcile.Result{Requeue: primaryErr != nil}
+	result = reconcile.Result{Requeue: primaryErr != nil}
 	if !result.Requeue {
 		result.RequeueAfter = maxUnreachableDuration
 	}

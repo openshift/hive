@@ -271,11 +271,11 @@ type ReconcileClusterSync struct {
 
 // Reconcile reads the state of the ClusterDeployment and applies any SyncSets or SelectorSyncSets that need to be
 // applied or re-applied.
-func (r *ReconcileClusterSync) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ReconcileClusterSync) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	logger := controllerutils.BuildControllerLogger(ControllerName, "clusterDeployment", request.NamespacedName)
 	logger.Infof("reconciling ClusterDeployment")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, logger)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	recobsrv.SetOutcome(hivemetrics.ReconcileOutcomeNoOp)
 
@@ -389,7 +389,11 @@ func (r *ReconcileClusterSync) Reconcile(ctx context.Context, request reconcile.
 	}
 
 	needToDoFullReapply := needToCreateLease || needToRenew
-	recobsrv.SetOutcome(hivemetrics.ReconcileOutcomeFullSync)
+	if needToDoFullReapply {
+		recobsrv.SetOutcome(hivemetrics.ReconcileOutcomeFullSync)
+	} else {
+		recobsrv.SetOutcome(hivemetrics.ReconcileOutcomeIncrementalSync)
+	}
 
 	// Apply SyncSets
 	syncStatusesForSyncSets, syncSetsNeedRequeue := r.applySyncSets(
@@ -457,7 +461,7 @@ func (r *ReconcileClusterSync) Reconcile(ctx context.Context, request reconcile.
 		}
 	}
 
-	result := reconcile.Result{Requeue: true, RequeueAfter: r.timeUntilRenew(lease)}
+	result = reconcile.Result{Requeue: true, RequeueAfter: r.timeUntilRenew(lease)}
 	if syncSetsNeedRequeue || selectorSyncSetsNeedRequeue {
 		result.RequeueAfter = 0
 	}

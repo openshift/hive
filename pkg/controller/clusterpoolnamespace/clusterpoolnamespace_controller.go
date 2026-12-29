@@ -97,11 +97,11 @@ type ReconcileClusterPoolNamespace struct {
 }
 
 // Reconcile deletes a Namespace if it no longer contains any ClusterDeployments.
-func (r *ReconcileClusterPoolNamespace) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ReconcileClusterPoolNamespace) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	logger := controllerutils.BuildControllerLogger(ControllerName, "namespace", request.NamespacedName)
 	logger.Info("reconciling namespace")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, logger)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	// Fetch the Namespace instance
 	namespace := &corev1.Namespace{}

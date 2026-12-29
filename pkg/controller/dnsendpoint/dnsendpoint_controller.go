@@ -186,11 +186,11 @@ type ReconcileDNSEndpoint struct {
 // reassert the entries from the DNSZone (and update the cache to prevent thrashing).
 // If the DNSZone is marked for deletion, we delete the subdomain's records from the root domain's
 // hosted zone (and delete the cache entry).
-func (r *ReconcileDNSEndpoint) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ReconcileDNSEndpoint) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	dnsLog := controllerutils.BuildControllerLogger(ControllerName, "dnsZone", request.NamespacedName)
 	dnsLog.Info("reconciling dns endpoint")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, dnsLog)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	// Fetch the DNSZone object
 	instance := &hivev1.DNSZone{}

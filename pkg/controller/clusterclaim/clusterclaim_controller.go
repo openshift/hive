@@ -174,7 +174,7 @@ func (r *ReconcileClusterClaim) Reconcile(ctx context.Context, request reconcile
 	logger := controllerutils.BuildControllerLogger(ControllerName, "clusterClaim", request.NamespacedName)
 	logger.Infof("reconciling cluster claim")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, logger)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	// Fetch the ClusterClaim instance
 	claim := &hivev1.ClusterClaim{}

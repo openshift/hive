@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+	dto "github.com/prometheus/client_model/go"
 	log "github.com/sirupsen/logrus"
 	batchv1 "k8s.io/api/batch/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -170,6 +171,9 @@ const (
 	ReconcileOutcomeSkippedSync        ReconcileOutcome = "skipped-sync"
 	ReconcileOutcomeFullSync           ReconcileOutcome = "full-sync"
 	ReconcileOutcomeClusterSyncCreated ReconcileOutcome = "clustersync-created"
+	ReconcileOutcomeError              ReconcileOutcome = "error"
+	ReconcileOutcomeSuccess            ReconcileOutcome = "success"
+	ReconcileOutcomeIncrementalSync    ReconcileOutcome = "incremental-sync"
 )
 
 func init() {
@@ -735,6 +739,67 @@ func (ro *ReconcileObserver) ObserveControllerReconcileTime() {
 
 func (ro *ReconcileObserver) SetOutcome(outcome ReconcileOutcome) {
 	ro.outcome = outcome
+}
+
+// ObserveControllerReconcileTimeWithError works like ObserveControllerReconcileTime but
+// automatically classifies outcomes based on the returned error. Error always takes
+// precedence over any explicit SetOutcome — for SLO dashboards, errors must never be
+// hidden behind a content-path label. When retErr is nil and no explicit outcome was
+// set, records "success". Panics are caught, recorded as "error", and re-panicked so
+// controller-runtime's own recovery and ReconcilePanics counter still fire.
+//
+//	func (r *Reconciler) Reconcile(...) (result reconcile.Result, returnErr error) {
+//	    recobsrv := NewReconcileObserver(ControllerName, logger)
+//	    defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
+func (ro *ReconcileObserver) ObserveControllerReconcileTimeWithError(retErr *error) {
+	if r := recover(); r != nil {
+		ro.outcome = ReconcileOutcomeError
+		ro.ObserveControllerReconcileTime()
+		panic(r)
+	}
+	if retErr != nil && *retErr != nil {
+		ro.outcome = ReconcileOutcomeError
+	} else if ro.outcome == ReconcileOutcomeUnspecified {
+		ro.outcome = ReconcileOutcomeSuccess
+	}
+	ro.ObserveControllerReconcileTime()
+}
+
+// ResetReconcileMetrics resets the reconcile time histogram. Exported for use
+// by controller-level tests in other packages.
+func ResetReconcileMetrics() {
+	metricControllerReconcileTime.Reset()
+}
+
+// CollectReconcileOutcomes returns outcome label values and their observation
+// counts for the given controller. Exported for controller-level tests.
+func CollectReconcileOutcomes(controllerName hivev1.ControllerName) map[ReconcileOutcome]uint64 {
+	ch := make(chan prometheus.Metric, 100)
+	go func() {
+		metricControllerReconcileTime.Collect(ch)
+		close(ch)
+	}()
+
+	outcomes := map[ReconcileOutcome]uint64{}
+	for m := range ch {
+		pb := &dto.Metric{}
+		if err := m.Write(pb); err != nil {
+			continue
+		}
+		var controller, outcome string
+		for _, l := range pb.GetLabel() {
+			switch l.GetName() {
+			case "controller":
+				controller = l.GetValue()
+			case "outcome":
+				outcome = l.GetValue()
+			}
+		}
+		if hivev1.ControllerName(controller) == controllerName && pb.GetHistogram() != nil {
+			outcomes[ReconcileOutcome(outcome)] = pb.GetHistogram().GetSampleCount()
+		}
+	}
+	return outcomes
 }
 
 func (ca *clusterAccumulator) addConditionToMap(cond hivev1.ClusterDeploymentConditionType, clusterType string) {

@@ -1,10 +1,15 @@
 package metrics
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus"
+	dto "github.com/prometheus/client_model/go"
+	log "github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	hivev1 "github.com/openshift/hive/apis/hive/v1"
 	"github.com/openshift/hive/pkg/constants"
@@ -217,4 +222,219 @@ func testClusterDeploymentWithConditions(name, clusterType string, created metav
 	}
 	return cd
 
+}
+
+// collectHistogramOutcomes gathers all recorded outcome label values and their
+// sample counts from metricControllerReconcileTime.
+func collectHistogramOutcomes(t *testing.T) map[string]uint64 {
+	t.Helper()
+	ch := make(chan prometheus.Metric, 100)
+	metricControllerReconcileTime.Collect(ch)
+	close(ch)
+
+	outcomes := map[string]uint64{}
+	for m := range ch {
+		pb := &dto.Metric{}
+		require.NoError(t, m.Write(pb))
+		var outcome string
+		for _, l := range pb.GetLabel() {
+			if l.GetName() == "outcome" {
+				outcome = l.GetValue()
+			}
+		}
+		if pb.GetHistogram() != nil {
+			outcomes[outcome] = pb.GetHistogram().GetSampleCount()
+		}
+	}
+	return outcomes
+}
+
+// TestReconcileObserverDefaultOutcome proves that a ReconcileObserver which
+// never calls SetOutcome reports outcome="unspecified". This is the core of
+// OCPBUGS-85807: most controllers never call SetOutcome, so the metric label
+// is useless for dashboards.
+func TestReconcileObserverDefaultOutcome(t *testing.T) {
+	metricControllerReconcileTime.Reset()
+
+	logger := log.WithField("test", true)
+	ro := NewReconcileObserver("test-controller", logger)
+	// Simulate what 19 of 21 controllers do: never call SetOutcome
+	ro.ObserveControllerReconcileTime()
+
+	outcomes := collectHistogramOutcomes(t)
+
+	// BUG REPRODUCTION: outcome is always "unspecified" when SetOutcome is not called
+	assert.Equal(t, uint64(1), outcomes["unspecified"],
+		"without SetOutcome, outcome should be 'unspecified' — this proves OCPBUGS-85807")
+	assert.NotContains(t, outcomes, "no-op",
+		"no-op should not appear without explicit SetOutcome call")
+	assert.NotContains(t, outcomes, "error",
+		"error should not appear without explicit SetOutcome call")
+}
+
+// TestReconcileObserverSetOutcome proves that SetOutcome correctly changes the
+// recorded label value. This confirms the mechanism works — controllers just
+// need to use it.
+func TestReconcileObserverSetOutcome(t *testing.T) {
+	metricControllerReconcileTime.Reset()
+
+	logger := log.WithField("test", true)
+
+	// Simulate what clustersync does: explicitly set outcome
+	ro := NewReconcileObserver("test-controller-with-outcome", logger)
+	ro.SetOutcome(ReconcileOutcomeNoOp)
+	ro.ObserveControllerReconcileTime()
+
+	outcomes := collectHistogramOutcomes(t)
+
+	assert.Equal(t, uint64(1), outcomes["no-op"],
+		"SetOutcome(no-op) should record outcome='no-op'")
+	assert.NotContains(t, outcomes, "unspecified",
+		"'unspecified' should not appear when SetOutcome was called")
+}
+
+// TestReconcileObserverMultipleOutcomes verifies that different outcomes
+// produce distinct histogram series (important for cardinality).
+func TestReconcileObserverMultipleOutcomes(t *testing.T) {
+	metricControllerReconcileTime.Reset()
+
+	logger := log.WithField("test", true)
+
+	// Record one "no-op" and two "full-sync" observations
+	ro1 := NewReconcileObserver("multi-controller", logger)
+	ro1.SetOutcome(ReconcileOutcomeNoOp)
+	ro1.ObserveControllerReconcileTime()
+
+	ro2 := NewReconcileObserver("multi-controller", logger)
+	ro2.SetOutcome(ReconcileOutcomeFullSync)
+	ro2.ObserveControllerReconcileTime()
+
+	ro3 := NewReconcileObserver("multi-controller", logger)
+	ro3.SetOutcome(ReconcileOutcomeFullSync)
+	ro3.ObserveControllerReconcileTime()
+
+	outcomes := collectHistogramOutcomes(t)
+
+	assert.Equal(t, uint64(1), outcomes["no-op"])
+	assert.Equal(t, uint64(2), outcomes["full-sync"])
+	assert.NotContains(t, outcomes, "unspecified",
+		"no observation should fall through to unspecified")
+}
+
+// TestReconcileObserverLastOutcomeWins verifies that calling SetOutcome
+// multiple times uses the last value (relevant for controllers that refine
+// outcome as they progress through reconcile logic).
+func TestReconcileObserverLastOutcomeWins(t *testing.T) {
+	metricControllerReconcileTime.Reset()
+
+	logger := log.WithField("test", true)
+	ro := NewReconcileObserver("override-controller", logger)
+	ro.SetOutcome(ReconcileOutcomeNoOp)
+	ro.SetOutcome(ReconcileOutcomeFullSync) // override
+	ro.ObserveControllerReconcileTime()
+
+	outcomes := collectHistogramOutcomes(t)
+
+	assert.Equal(t, uint64(1), outcomes["full-sync"],
+		"last SetOutcome call should win")
+	assert.NotContains(t, outcomes, "no-op",
+		"overridden outcome should not appear")
+}
+
+// TestObserveWithErrorSetsErrorOutcome verifies that
+// ObserveControllerReconcileTimeWithError sets outcome="error" when the
+// returned error is non-nil and no explicit SetOutcome was called.
+func TestObserveWithErrorSetsErrorOutcome(t *testing.T) {
+	metricControllerReconcileTime.Reset()
+
+	logger := log.WithField("test", true)
+	ro := NewReconcileObserver("err-controller", logger)
+	retErr := fmt.Errorf("something failed")
+	ro.ObserveControllerReconcileTimeWithError(&retErr)
+
+	outcomes := collectHistogramOutcomes(t)
+
+	assert.Equal(t, uint64(1), outcomes["error"],
+		"non-nil error should produce outcome='error'")
+	assert.NotContains(t, outcomes, "unspecified")
+}
+
+// TestObserveWithNilErrorSetsSuccessOutcome verifies that
+// ObserveControllerReconcileTimeWithError sets outcome="success" when the
+// returned error is nil and no explicit SetOutcome was called.
+func TestObserveWithNilErrorSetsSuccessOutcome(t *testing.T) {
+	metricControllerReconcileTime.Reset()
+
+	logger := log.WithField("test", true)
+	ro := NewReconcileObserver("ok-controller", logger)
+	var retErr error
+	ro.ObserveControllerReconcileTimeWithError(&retErr)
+
+	outcomes := collectHistogramOutcomes(t)
+
+	assert.Equal(t, uint64(1), outcomes["success"],
+		"nil error should produce outcome='success'")
+	assert.NotContains(t, outcomes, "unspecified")
+}
+
+// TestObserveWithErrorOverridesExplicitOutcome verifies that a non-nil error
+// always produces outcome="error", even when SetOutcome was called explicitly.
+// This prevents errors from being hidden behind content-path labels like
+// "no-op" or "full-sync" on SLO dashboards.
+func TestObserveWithErrorOverridesExplicitOutcome(t *testing.T) {
+	metricControllerReconcileTime.Reset()
+
+	logger := log.WithField("test", true)
+	ro := NewReconcileObserver("explicit-controller", logger)
+	ro.SetOutcome(ReconcileOutcomeNoOp)
+	retErr := fmt.Errorf("something failed")
+	ro.ObserveControllerReconcileTimeWithError(&retErr)
+
+	outcomes := collectHistogramOutcomes(t)
+
+	assert.Equal(t, uint64(1), outcomes["error"],
+		"error must always win over explicit SetOutcome for SLO visibility")
+	assert.NotContains(t, outcomes, "no-op",
+		"explicit outcome should be overridden by error")
+}
+
+// TestObserveWithNilErrorPreservesExplicitOutcome verifies that explicit
+// SetOutcome is preserved when the reconcile succeeds (nil error).
+func TestObserveWithNilErrorPreservesExplicitOutcome(t *testing.T) {
+	metricControllerReconcileTime.Reset()
+
+	logger := log.WithField("test", true)
+	ro := NewReconcileObserver("explicit-ok-controller", logger)
+	ro.SetOutcome(ReconcileOutcomeFullSync)
+	var retErr error
+	ro.ObserveControllerReconcileTimeWithError(&retErr)
+
+	outcomes := collectHistogramOutcomes(t)
+
+	assert.Equal(t, uint64(1), outcomes["full-sync"],
+		"explicit outcome should be preserved on success")
+	assert.NotContains(t, outcomes, "success")
+}
+
+// TestObserveWithPanicRecordsError verifies that a panic inside a function
+// deferring ObserveControllerReconcileTimeWithError records outcome="error"
+// and re-panics so controller-runtime's recovery still fires.
+func TestObserveWithPanicRecordsError(t *testing.T) {
+	metricControllerReconcileTime.Reset()
+
+	logger := log.WithField("test", true)
+
+	assert.Panics(t, func() {
+		ro := NewReconcileObserver("panic-controller", logger)
+		var retErr error
+		defer ro.ObserveControllerReconcileTimeWithError(&retErr)
+		panic("simulated reconcile panic")
+	}, "should re-panic after recording metric")
+
+	outcomes := collectHistogramOutcomes(t)
+
+	assert.Equal(t, uint64(1), outcomes["error"],
+		"panic should be recorded as outcome='error'")
+	assert.NotContains(t, outcomes, "success",
+		"panic must not be recorded as success")
 }

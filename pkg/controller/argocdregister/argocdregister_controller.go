@@ -122,7 +122,7 @@ type ArgoCDRegisterController struct {
 }
 
 // Reconcile checks if we can establish an API client connection to the remote cluster and maintains the unreachable condition as a result.
-func (r *ArgoCDRegisterController) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ArgoCDRegisterController) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	cdLog := log.WithFields(log.Fields{
 		"clusterDeployment": request.Name,
 		"namespace":         request.Namespace,
@@ -132,7 +132,7 @@ func (r *ArgoCDRegisterController) Reconcile(ctx context.Context, request reconc
 	// For logging, we need to see when the reconciliation loop starts and ends.
 	cdLog.Info("reconciling cluster deployment")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, cdLog)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	argoCDEnabled := os.Getenv(constants.ArgoCDEnvVar)
 	if len(argoCDEnabled) == 0 {

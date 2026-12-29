@@ -130,11 +130,11 @@ type ReconcileDNSZone struct {
 
 // Reconcile reads that state of the cluster for a DNSZone object and makes changes based on the state read
 // and what is in the DNSZone.Spec
-func (r *ReconcileDNSZone) Reconcile(ctx context.Context, request reconcile.Request) (reconcile.Result, error) {
+func (r *ReconcileDNSZone) Reconcile(ctx context.Context, request reconcile.Request) (result reconcile.Result, returnErr error) {
 	dnsLog := controllerutils.BuildControllerLogger(ControllerName, "dnsZone", request.NamespacedName)
 	dnsLog.Info("reconciling dns zone")
 	recobsrv := hivemetrics.NewReconcileObserver(ControllerName, dnsLog)
-	defer recobsrv.ObserveControllerReconcileTime()
+	defer recobsrv.ObserveControllerReconcileTimeWithError(&returnErr)
 
 	// Fetch the DNSZone object
 	desiredState := &hivev1.DNSZone{}
@@ -241,18 +241,18 @@ func (r *ReconcileDNSZone) Reconcile(ctx context.Context, request reconcile.Requ
 		"currentGeneration":  desiredState.Generation,
 		"lastSyncGeneration": desiredState.Status.LastSyncGeneration,
 	}).Info("Syncing DNS Zone")
-	result, err := r.reconcileDNSProvider(actuator, desiredState, dnsLog)
-	conditionsChanged := actuator.SetConditionsForError(err)
+	result, returnErr = r.reconcileDNSProvider(actuator, desiredState, dnsLog)
+	conditionsChanged := actuator.SetConditionsForError(returnErr)
 
 	if conditionsChanged {
 		if err := r.Status().Update(context.Background(), desiredState); err != nil {
 			return reconcile.Result{}, err
 		}
 	}
-	if err != nil {
-		dnsLog.WithError(err).Log(controllerutils.LogLevel(err), "Encountered error while attempting to reconcile")
+	if returnErr != nil {
+		dnsLog.WithError(returnErr).Log(controllerutils.LogLevel(returnErr), "Encountered error while attempting to reconcile")
 	}
-	return result, err
+	return result, returnErr
 }
 
 // ReconcileDNSProvider attempts to make the current state reflect the desired state. It does this idempotently.

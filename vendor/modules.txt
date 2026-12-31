@@ -2329,7 +2329,7 @@ github.com/tidwall/match
 # github.com/tidwall/pretty v1.3.1
 ## explicit; go 1.16
 github.com/tidwall/pretty
-# github.com/tidwall/sjson v1.2.12
+# github.com/tidwall/sjson v1.2.13
 ## explicit; go 1.23
 github.com/tidwall/sjson
 # github.com/timakin/bodyclose v0.0.0-20241017074812-ed6a65f985e3

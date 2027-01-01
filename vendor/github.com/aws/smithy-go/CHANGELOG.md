@@ -1,3 +1,93 @@
+# Release (2026-12-28.2)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.33.1
+  * **Bug Fix**: Fix `go install` failing on `transport/http/protocol`, which held only test files.
+
+# Release (2026-12-28)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.33.0
+  * **Feature**: Add a custom XML parser for awsquery, ec2query and restxml deserialization, replacing encoding/xml. This vastly improves performance.
+  * **Feature**: Deprecate the `document/cbor` and `encoding/cbor` packages.
+  * **Feature**: Reduce allocations and CPU in the schema serde runtime, including, but not limited to:
+    * Pooling serializers, deserializers and response buffers.
+    * Formatting times and header names without intermediate allocations.
+    * Formatting bignums without intermediate allocations.
+    * Formatting event stream messages without intermediate allocations.
+  * **Bug Fix**: Fix XML protocol deserialization dropping errors found between the items of a list or map and mishandling map entries with extra or reordered children. Map entries missing a key or a value are now rejected.
+  * **Bug Fix**: Fix a performance bug where ec2query responses were double-parsed.
+  * **Bug Fix**: Fix the rpcv2Cbor deserializer accepting array and map lengths of 2^63 or more as empty or indefinite-length containers. They are now rejected.
+  * **Bug Fix**: Fix the rpcv2Cbor deserializer crashing with a stack overflow on a response that nests arrays or maps deeply inside a member the client does not model. Skipped members are now limited to 128 levels of nesting, and unterminated indefinite-length items, non-string map keys and unassigned simple values inside them are rejected.
+  * **Bug Fix**: Fix the rpcv2Cbor deserializer reading integers beyond 2^53 into floating point members with silent rounding. They are now rejected.
+  * **Bug Fix**: Reduce allocations when encoding base64 blobs in JSON.
+
+# Release (2026-12-23)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.32.1
+  * **Bug Fix**: Fix concurrent event stream operations racing on shared codec state.
+
+# Release (2026-12-21)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.32.0
+  * **Feature**: Generate a SmithySchema method on modeled error types that returns the error's schema, and include the smithy.api#retryable trait (traits.Retryable) in generated schemas.
+  * **Bug Fix**: Reject empty httpLabel values during serialization instead of sending a request with a collapsed path, and stop discarding errors from writing path labels.
+
+# Release (2026-12-17)
+
+## General Highlights
+* **Bug Fix**: WriteTo on a closed request body now returns a nil error instead of io.EOF.
+* **Dependency Update**: Updated to the latest SDK module versions
+
+# Release (2026-12-16)
+
+## General Highlights
+* **Dependency Update**: Bump minimum Go version to 1.25.
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.31.1
+  * **Bug Fix**: Fix a data race, and spans overwriting each other, when two tracing spans are started from the same context.
+  * **Bug Fix**: Fix generated deserializers for flattened lists and maps discarding earlier elements when other members are interleaved between them in the response, e.g. S3 `ListObjectVersions` dropping `Version` elements that precede a `DeleteMarker`.
+
+# Release (2026-12-15)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.31.0
+  * **Feature**: Add support for the smithy.protocols#rpcv2Json protocol.
+  * **Feature**: Support arbitrary-precision numbers (bigInteger and bigDecimal) under schema serde.
+  * **Bug Fix**: **BREAKING CHANGE**: Replace `ShapeSerializer.WriteBigFloat` and `ShapeDeserializer.ReadBigFloat` with `WriteBigDecimal` and `ReadBigDecimal`, which take a `*smithy.BigDecimal` (`**smithy.BigDecimal` for reads). `big.Float` has a binary mantissa and cannot represent arbitrary-precision base 10 values, so a value such as 0.1 was rounded, and it has no notion of scale. `smithy.BigDecimal` holds an arbitrary-size base 10 coefficient and a scale, so values and their scale, including trailing zeros, survive serialization exactly. `ShapeDeserializer.ReadBigInt` also now takes a `**big.Int` so the deserializer can allocate the result.
+
+# Release (2026-12-14)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.30.1
+  * **Bug Fix**: Errors from the restXml, awsQuery and ec2Query protocols now also report the S3 host ID found in the XML error body (the <HostId> element) through a ServiceHostID() method, alongside ServiceRequestID(). The AWS SDK for Go v2 uses it when the response has no host ID header.
+  * **Bug Fix**: Fix restXml schema serialization leaving out the @xmlNamespace of the member holding a flattened map on each of the map's entry elements.
+  * **Bug Fix**: Fix restXml schema serialization naming each element of a flattened list of lists or maps "member" instead of the name of the member holding the list.
+  * **Bug Fix**: Fix restXml schema serialization sending the JSON body "{}" when an optional @httpPayload structure is unset, such as S3 CreateBucket without a CreateBucketConfiguration. No body is sent, as before schema serde.
+  * **Bug Fix**: Fix restXml schema serialization writing a float or double in exponent form in the XML body when it is 1e6 or more, or non-zero and below 1e-4 (1.2345675e+06, 9e-05). Numbers use the same text as before schema serde, with an exponent only below 1e-6 or from 1e21.
+
 # Release (2026-12-11)
 
 ## General Highlights

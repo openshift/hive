@@ -43,7 +43,7 @@ type ShapeSerializer interface {
 	WriteBool(*Schema, bool)
 	WriteString(*Schema, string)
 	WriteBigInt(*Schema, *big.Int)
-	WriteBigFloat(*Schema, *big.Float)
+	WriteBigDecimal(*Schema, *BigDecimal)
 	WriteBlob(*Schema, []byte)
 	WriteTime(*Schema, time.Time)
 
@@ -77,8 +77,8 @@ type ShapeDeserializer interface {
 	ReadString(*Schema, *string) error
 	ReadBlob(*Schema, *[]byte) error
 	ReadTime(*Schema, *time.Time) error
-	ReadBigInt(*Schema, *big.Int) error
-	ReadBigFloat(*Schema, *big.Float) error
+	ReadBigInt(*Schema, **big.Int) error
+	ReadBigDecimal(*Schema, **BigDecimal) error
 	ReadNil(*Schema) (bool, error)
 
 	ReadStruct(*Schema) error
@@ -189,11 +189,11 @@ func ReadList(d ShapeDeserializer, schema *Schema, memberFn func() error) error 
 
 	for {
 		ok, err := d.ReadListItem(memberSchema)
-		if !ok {
-			return nil
-		}
 		if err != nil {
 			return err
+		}
+		if !ok {
+			return nil
 		}
 
 		if err := memberFn(); err != nil {
@@ -215,11 +215,11 @@ func ReadMap(d ShapeDeserializer, schema *Schema, memberFn func(string) error) e
 
 	for {
 		k, ok, err := d.ReadMapKey(keySchema)
-		if !ok {
-			return nil
-		}
 		if err != nil {
 			return err
+		}
+		if !ok {
+			return nil
 		}
 
 		if err := memberFn(k); err != nil {
